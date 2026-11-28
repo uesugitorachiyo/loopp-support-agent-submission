@@ -1,6 +1,6 @@
 # Loopp Dental Booking Agent
 
-A chat and voice assistant for routine adult cleanings at a fictional dental clinic. The patient can ask about membership rules, compare available times, correct a request, select a slot and confirm a booking. The calendar shows saved appointments in the clinic’s Pacific timezone.
+A chat and voice assistant for routine adult cleanings at a fictional dental clinic. The patient can ask about membership rules, compare available times, correct a request, select a slot and confirm a booking. The clinic operates on New York time, weekdays 9 AM–noon and 1–5 PM. The calendar and assistant show appointments in the patient’s selected time zone.
 
 ## Booking and policy decisions
 

@@ -1,11 +1,11 @@
 ---
 policy_id: POL-PRIVACY-001
-version: 1.0.0
+version: 1.0.1
 status: current
-effective_from_local_date: 2026-11-26
+effective_from_local_date: 2026-11-27
 clinic_id: demo_clinic_01
 rules_id: dental_booking_rules_v1
-rules_version: 1.0.0
+rules_version: 1.0.1
 audience: all_eligible_patients
 source_type: synthetic_assessment_policy
 ---

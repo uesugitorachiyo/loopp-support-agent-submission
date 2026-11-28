@@ -29,11 +29,20 @@ test("Dental fixture materializes five appointments and thirty resource cells, s
   assert.deepEqual(counts(f.db),[5,30,0]); assert.deepEqual((await s.appointments()).appointments,[]);
   assert.deepEqual((await s.search(query("09:00"))).candidates,[]);
   const ten=(await s.search(query("10:00"))).candidates;
-  assert.deepEqual(ten.map(c=>c.pair_id),["pair_c"]); assert.equal(ten[0].starts_at_utc,"2026-12-01T18:00:00Z");
-  assert.equal(ten[0].starts_at_local,"2026-12-01T10:00:00-08:00");
+  assert.deepEqual(ten.map(c=>c.pair_id),["pair_c"]); assert.equal(ten[0].starts_at_utc,"2026-12-01T15:00:00Z");
+  assert.equal(ten[0].starts_at_local,"2026-12-01T10:00:00-05:00");
   assert.deepEqual((await s.search(query("14:00"))).candidates.map(c=>c.pair_id),["pair_a","pair_b","pair_c"]);
   await rejected(f.store(general,"room"),"FORBIDDEN_OR_NOT_FOUND");
   assert.deepEqual(counts(f.db),[5,30,0]);
+});
+test("viewer-zone exact starts resolve to the same clinic instant across local midnight", async t=>{
+  const f=dentalFixture(); t.after(f.close);
+  const store=await f.store(member);
+  for(const [viewerZone,date,clock] of [["America/New_York",day,"14:00"],["Asia/Tokyo","2026-12-02","04:00"],["America/Los_Angeles",day,"11:00"]]){
+    const result=await store.search({...query(clock,date),viewerZone});
+    assert.ok(result.candidates.length);
+    assert.deepEqual([...new Set(result.candidates.map(c=>c.starts_at_utc))],["2026-12-01T19:00:00Z"]);
+  }
 });
 test("hosted calendar exposes only the signed-in patient's booking and is read-only", async t=>{
   const f=dentalFixture();t.after(f.close);
@@ -45,7 +54,7 @@ test("hosted calendar exposes only the signed-in patient's booking and is read-o
   const expires=String(Date.now()+60000), id=crypto.randomUUID();
   const cookie="loopp="+id+"."+expires+"."+await signature(sessionPayload(id,expires,"loopp"),key);
   const env={POLICY_DB:{withSession:()=>f.binding},SESSION_SIGNING_KEY:key};
-  const clock=new Date("2026-11-26T12:00:00-08:00");
+  const clock=new Date("2026-11-27T12:00:00-05:00");
   assert.equal((await privateCalendar(new Request(origin),env,clock)).status,401);
   const request=new Request(origin,{headers:{Cookie:cookie}});
   const response=await privateCalendar(request,env,clock);
@@ -107,7 +116,7 @@ test("recording calendar reset retains another patient's appointment and operati
   const Cookie="loopp="+id+"."+expires+"."+await signature(sessionPayload(id,expires,"loopp"),key);
   const Origin="http://127.0.0.1", request=new Request(Origin+"/api/calendar-preview/reset",{method:"POST",headers:{Origin,Cookie}});
   const env={POLICY_DB:{withSession:()=>f.binding},SESSION_SIGNING_KEY:key,DENTAL_CALENDAR_PREVIEW:"true"};
-  const result=await calendarPreview(request,env,new Date("2026-11-30T12:00:00-08:00"),async()=>new Response(null,{headers:{"Set-Cookie":"fixture-session=next"}}),member);
+  const result=await calendarPreview(request,env,new Date("2026-11-30T12:00:00-05:00"),async()=>new Response(null,{headers:{"Set-Cookie":"fixture-session=next"}}),member);
   assert.equal(result.status,200);
   assert.deepEqual((await mine.appointments()).appointments,[]);
   assert.equal((await theirs.appointments()).appointments[0].appointment_id,retained.appointment.appointment_id);
@@ -123,7 +132,7 @@ test("isolated demo browsers have separate patients and concurrent rooms can com
   assert.notEqual(a,b);
   assert.equal(await demoPatient(withCookie(await login(withCookie(aCookie))),secret),a);
   assert.equal(await demoPatient(withCookie(aCookie.slice(0,-1)+"!"),secret),undefined);
-  const store=patientId=>new DentalStore(f.binding,{patientId,conversationId:crypto.randomUUID(),singleUpcoming:true},()=>new Date("2026-11-30T12:00:00-08:00"));
+  const store=patientId=>new DentalStore(f.binding,{patientId,conversationId:crypto.randomUUID(),singleUpcoming:true},()=>new Date("2026-11-30T12:00:00-05:00"));
   const first=store(a), second=store(a), other=store(b);
   await Promise.all([first.initialize(),second.initialize(),other.initialize()]);
   assert.equal((await first.verify()).membership.effective_plan,"care_member");
@@ -202,9 +211,9 @@ test("The patient occupancy key also protects competing conversations booking di
   assert.deepEqual(counts(f.db),[6,36,0]);
 });
 test("Membership expiry and changed rules invalidate a prepared booking",async t=>{
-  const f=dentalFixture();t.after(f.close);let now="2026-11-30T09:00:00-08:00";
+  const f=dentalFixture();t.after(f.close);let now="2026-11-30T09:00:00-05:00";
   const a=await f.store("pat_demo_expiring_01","expiry",()=>new Date(now));
-  const p=await prepare(f,a),{op}=await grant(a,p); now="2026-11-30T09:05:00-08:00";
+  const p=await prepare(f,a),{op}=await grant(a,p); now="2026-11-30T09:05:00-05:00";
   await rejected(a.confirm(op),"ACCOUNT_CHANGED");assert.equal((await a.verify()).membership.effective_plan,"general");
   const b=await f.store();const pb=await prepare(f,b),{op:ob}=await grant(b,pb);
   const rules=await b.activeRules();rules.rules_version="1.1.0";rules.contract_compatibility.active_rules_version="1.1.0";

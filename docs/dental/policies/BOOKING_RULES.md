@@ -1,11 +1,11 @@
 ---
 policy_id: POL-BOOKING-001
-version: 1.0.0
+version: 1.0.1
 status: current
-effective_from_local_date: 2026-11-26
+effective_from_local_date: 2026-11-27
 clinic_id: demo_clinic_01
 rules_id: dental_booking_rules_v1
-rules_version: 1.0.0
+rules_version: 1.0.1
 audience: all_eligible_patients
 source_type: synthetic_assessment_policy
 ---
@@ -20,7 +20,7 @@ The assistant can arrange one routine adult cleaning for an existing registered 
 
 ## Duration, calendar and resources
 
-The appointment occupies 60 minutes, including preparation and turnover in this demonstration. Appointments begin on the hour or half-hour. Clinic time is America/Los_Angeles. Normal opening intervals are Monday through Friday, 09:00–12:00 and 13:00–17:00. Only explicitly configured closures apply to the fictional calendar.
+The appointment occupies 60 minutes, including preparation and turnover in this demonstration. Appointments begin on the hour or half-hour. Clinic time is America/New_York. Normal opening intervals are Monday through Friday, 09:00–12:00 and 13:00–17:00. Only explicitly configured closures apply to the fictional calendar.
 
 The entire appointment must fit inside one open interval. A start at 11:30 crosses the lunch closure and is unavailable. A start at 16:30 extends after closing and is unavailable. An appointment ending at a time does not overlap another starting at that exact time.
 

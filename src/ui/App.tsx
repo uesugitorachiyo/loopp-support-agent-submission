@@ -147,10 +147,6 @@ export function SupportWidget({session,initialOpen=false,launcherLabel="AI Suppo
     window.addEventListener("loopp:start-booking",open);
     return ()=>window.removeEventListener("loopp:start-booking",open);
   },[calendarPreview,open]);
-  const scheduling=state.toolEvents.some(event=>event.name==="search_availability");
-  useEffect(()=>{
-    if(calendarPreview&&scheduling)window.dispatchEvent(new Event("loopp:booking-start"));
-  },[calendarPreview,scheduling]);
   const minimize=()=>{setTab(null);setApproval(null);move("close");if(calendarPreview&&state.calling)window.dispatchEvent(new Event("loopp:show-calendar"));};
   const submitChat=(text:string)=>{
     composer.current?.focus({preventScroll:true});
@@ -271,13 +267,13 @@ export function SupportWidget({session,initialOpen=false,launcherLabel="AI Suppo
             <button id="send" aria-label="Send message" aria-describedby={!capacity.chat?"allowance-status":undefined} disabled={!state.connected||busy||!capacity.chat||!draft.trim()}>↑</button>
           </form>
           <AllowanceMeter value={state.capacity} checking={!!state.capacityChecking} onRefresh={()=>void session.refreshCapacity()}/>
-          <footer><span>{dentalPreview==="scripted" ? "Scripted preview · Fictional data"
-            : dentalPreview==="live" ? "Qwen + Vectorize preview · Fictional data"
-            : dentalPreview==="live-deepseek" ? "DeepSeek Flash + Vectorize preview · Fictional data"
+          <footer><span>{dentalPreview==="scripted" ? "Scripted preview"
+            : dentalPreview==="live" ? "Qwen + Vectorize preview"
+            : dentalPreview==="live-deepseek" ? "DeepSeek Flash + Vectorize preview"
             : dentalPreview==="local-qwen-semantic" ? "Local Qwen · Local BGE semantic search · "+(localText?"Text chat":"Parakeet + Kokoro voice")
             : dentalPreview==="local-qwen" ? "Local Qwen · Local policy index · "+(localText?"Text chat":"Parakeet + Kokoro voice")
-            : dentalPreview==="unavailable" ? "Live AI setup incomplete · Fictional data"
-            : "Fictional data · No real transactions"}</span>{showActivity&&
+            : dentalPreview==="unavailable" ? "Live AI setup incomplete"
+            : "No real transactions"}</span>{showActivity&&
             <button className="text-button" aria-controls="conversation-panel" aria-expanded={!!tab}
               onClick={()=>{setSelectedId("");setTab(tab?null:"activity");}}>Conversation activity</button>}
           </footer>

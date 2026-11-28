@@ -1,3 +1,4 @@
+import { clinicZone } from "../timezone.ts";
 import { useEffect, useState } from "react";
 import type { CalendarSeat, CalendarSnapshot } from "./calendar-types.ts";
 
@@ -33,9 +34,13 @@ const byDay=(first:string,length:number)=>Array.from({length},(_,i)=>add(first,i
 const countOpen=(seats:Record<string,CalendarSeat>)=>Object.values(seats).filter(state=>state==="available").length;
 const startsOpen=(snapshot:CalendarSnapshot,date:string)=>Object.values(snapshot.days[date]??{}).filter(seats=>countOpen(seats)>0).length;
 const inRange=(data:CalendarSnapshot,day:string)=>day>=data.today&&day<=data.last;
+function viewerRange(start:string,end:string,zone:string) {
+    const formatter=new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+    return formatter.formatRange(new Date(start),new Date(end));
+}
 const bookingTime=(stamp:string)=>clock(mins(stamp.slice(11,16)));
 
-export function AppointmentCalendar() {
+export function AppointmentCalendar({zone=clinicZone}:{zone?:string}={}) {
     const [snapshot,setSnapshot]=useState<CalendarSnapshot>();
     const [view,setView]=useState<View>("Week");
     const [selected,setSelected]=useState("");
@@ -50,12 +55,12 @@ export function AppointmentCalendar() {
             controller?.abort();
             const active=controller=new AbortController();
             try {
-                const result=await fetch("/api/calendar-preview",{signal:active.signal,cache:"no-store"});
+                const result=await fetch("/api/calendar-preview?zone="+encodeURIComponent(zone),{signal:active.signal,cache:"no-store"});
                 if(!result.ok)throw Error("Calendar preview could not be loaded.");
                 const data: CalendarSnapshot=await result.json();
                 if(active.signal.aborted)return;
                 setSnapshot(data);
-                setSelected(previous=>previous || data.first);
+                setSelected(previous=>previous || Object.keys(data.days).sort()[0] || data.first);
                 setError("");
             } catch {
                 if(!active.signal.aborted)setError("Availability could not be refreshed. Try again.");
@@ -71,7 +76,7 @@ export function AppointmentCalendar() {
             window.removeEventListener("loopp:calendar-change",refresh);
             window.removeEventListener("focus",refresh);
         };
-    },[]);
+    },[zone]);
 
     const reset=async()=>{
         setResetting(true);
@@ -109,7 +114,9 @@ export function AppointmentCalendar() {
     const monthFirst=monthShift(selected,0), monthLast=add(monthShift(selected,1),-1);
     const gridStart=weekOf(monthFirst);
     const monthCells=byDay(gridStart,7*(Math.floor((Date.parse(monthLast)-Date.parse(gridStart))/604_800_000)+1));
-    const rowTimes=snapshot.intervals.flatMap(interval=>Array.from({length:(mins(interval.end)-mins(interval.start))/snapshot.step},(_,i)=>mins(interval.start)+i*snapshot.step));
+    const displayedDays=view==="Day" ? [selected] : visibleWeek;
+    const times=displayedDays.flatMap(day=>Object.keys(snapshot.dailySeats[day]??{}));
+    const rowTimes=[...new Set(times.map(mins))].sort((a,b)=>a-b);
     const header=view==="Week" ? shortDate(weekStart)+" – "+shortDate(weekEnd)+", "+weekEnd.slice(0,4)
         : view==="Month" ? monthLabel(selected) : dayLabel(selected)+", "+selected.slice(0,4);
     const prevEnabled=view==="Week" ? weekStart>weekOf(snapshot.today) : view==="Month" ? monthFirst>snapshot.today.slice(0,7)+"-01" : selected>snapshot.today;
@@ -120,13 +127,13 @@ export function AppointmentCalendar() {
     };
     const hourKey=(minute:number)=>String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0");
     const matchingBooking=(date:string,time:string)=>snapshot.bookings.some(booking=>booking.start.slice(0,16)===date+"T"+time);
-    const availabilityStatus=(date:string)=>date===snapshot.today?"Today · unavailable":date>snapshot.last||date<snapshot.first?"Unavailable":
+    const availabilityStatus=(date:string)=>date>snapshot.last||date<snapshot.first?"Unavailable":
         snapshot.days[date] ? startsOpen(snapshot,date)+" open starts" : "Clinic closed";
 
     return <section id="availability" className="availability" aria-labelledby="availability-heading">
         <div className="availability-heading">
             <div><h2 id="availability-heading">Appointment availability</h2>
-                <p>{view==="Day" ? snapshot.step+"-minute blocks" : snapshot.duration+"-minute cleanings"} · Pacific time</p></div>
+                <p>{view==="Day" ? snapshot.step+"-minute blocks" : snapshot.duration+"-minute cleanings"} · Shown in {zone.replaceAll("_"," ")} · New York clinic</p></div>
         </div>
         <div className="upcoming-days" aria-label="Next seven bookable dates">
             {byDay(snapshot.first,7).map(date=>{
@@ -141,7 +148,8 @@ export function AppointmentCalendar() {
         {snapshot.bookings.length>0&&<div className="calendar-bookings">
             <h3>Your bookings</h3>
             {snapshot.bookings.map(booking=><button key={booking.id} onClick={()=>chooseDay(booking.start.slice(0,10))}>
-                <strong>{dayLabel(booking.start.slice(0,10))} · {bookingTime(booking.start)} – {bookingTime(booking.end)}</strong><small>{booking.id}</small>
+                <strong>{dayLabel(booking.start.slice(0,10))} · {bookingTime(booking.start)} – {bookingTime(booking.end)} · {zone.replaceAll("_"," ")}</strong>
+                {zone!==clinicZone&&<span>At the clinic · {viewerRange(booking.start,booking.end,clinicZone)}</span>}<small>{booking.id}</small>
             </button>)}
             {(!snapshot.canReset||snapshot.resetRequiresCode)&&<p className="calendar-note">Contact reception to change or cancel a saved appointment.</p>}
         </div>}
@@ -214,6 +222,6 @@ export function AppointmentCalendar() {
 }
 
 function CalendarRow({lunch,columns,label,children}:{lunch:boolean;columns:number;label:string;children:React.ReactNode}) {
-    return <>{lunch&&<tr className="lunch-row"><th scope="row">12:00 PM</th><td colSpan={columns}>Lunch break</td></tr>}
+    return <>{lunch&&<tr className="lunch-row"><th scope="row">Break</th><td colSpan={columns}>Clinic closed</td></tr>}
         <tr><th scope="row">{label}</th>{children}</tr></>;
 }

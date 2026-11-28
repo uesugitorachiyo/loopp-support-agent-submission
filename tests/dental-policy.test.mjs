@@ -66,8 +66,8 @@ test("Approved dental sources, ranked retrieval and changed policy/rules work on
   rules.plans.general.horizon_local_calendar_days=21;
   Object.assign(rules.contract_compatibility,overlay.contract_compatibility_overlay);
   const successors=docs.map(d=>({...d,version:rules.rules_version,effectiveFrom:day,
-    body:d.body.replaceAll("version: 1.0.0","version: "+rules.rules_version)
-      .replace("effective_from_local_date: 2026-11-26","effective_from_local_date: "+day)
+    body:d.body.replaceAll("version: "+defaults.rules_version,"version: "+rules.rules_version)
+      .replace("effective_from_local_date: "+d.effectiveFrom,"effective_from_local_date: "+day)
       .replaceAll("14 calendar days","21 calendar days").replaceAll("14-calendar-day","21-calendar-day")
       .replaceAll("December 14, 2026","December 21, 2026")}));
   rules.policy_release={rules_id:rules.rules_id,rules_version:rules.rules_version,general_days:21,member_days:30,effective_from:day,

@@ -1,3 +1,4 @@
+import {browserZone} from "../timezone.ts";
 import type { KnowledgeReview } from "../policy/handoff.ts";
 import { supportConfig, DEFAULT_SUPPORT_CONFIG, type SupportConfig } from "../support-config.ts";
 import { supportBasePath } from "../support-base.ts";
@@ -295,6 +296,7 @@ export class ConversationSession {
             this.chatUnconfirmed(pendingChat, "Checking the server for this saved message. You can retry the same request if it stays unconfirmed.");
         if (expiredDraft && draft === expiredDraft) this.rememberDraft(draft);
         this.update({});
+        if(typeof document!=="undefined")document.cookie="loopp_zone="+encodeURIComponent(browserZone())+"; Path=/; SameSite=Lax";
         const client = this.factory(room);
         this.client = client;
         const current = () => this.active && generation === this.generation && this.client === client;
@@ -306,6 +308,11 @@ export class ConversationSession {
             client.addEventListener(name, listener);
             this.cleanup.push(() => client.removeEventListener(name, listener));
         };
+        const syncZone=()=>{if(typeof window!=="undefined" && client.connected)client.sendJSON({type:"viewer_timezone",zone:browserZone()});};
+        if(typeof window!=="undefined"){
+            window.addEventListener("loopp:timezone",syncZone);
+            this.cleanup.push(()=>window.removeEventListener("loopp:timezone",syncZone));
+        }
         on("connectionchange", (connected: boolean) => {
             if (!connected) {
                 if (this.state.pendingChat && this.state.chatDelivery?.status !== "accepted")
@@ -323,7 +330,7 @@ export class ConversationSession {
                 this.update({ calling: false, voiceStarting: false, interim: "", callGreeting: undefined, callEndsAt: undefined, ...(wasVoice ? { status: "idle", error: "Voice connection was lost. Your conversation is saved. Reconnect, then start voice again or continue in text." } : {}) });
             }
             this.update({ connected });
-            if (connected) void this.refreshCapacity();
+            if (connected) {syncZone();void this.refreshCapacity();}
         });
         on("statuschange", (status: VoiceStatus) => {
             if(status==="idle"){this.lastSpeechFrame=undefined;this.playbackTurn=undefined;}

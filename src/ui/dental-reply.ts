@@ -1,7 +1,7 @@
 // Format the dental server's known reply templates for display. The saved
 // conversation, spoken text, and booking decisions keep the original text.
 const policyLine = /^(?:Your (?:care member|general) plan allows booking from \d{4}-\d{2}-\d{2} through \d{4}-\d{2}-\d{2}, inclusive\.|You can book a routine cleaning up to \d+ calendar days ahead\. Your scheduling window runs from \d{4}-\d{2}-\d{2} through \d{4}-\d{2}-\d{2}, inclusive\.) \[[^\]\n]+\]\(\/api\/policy-sources\/[A-Za-z0-9-]+\/[a-z0-9.-]+#L\d+-L\d+\)/;
-const slotLine = /^([A-Za-z]+, [A-Za-z]+ \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M to \d{1,2}:\d{2} [AP]M [A-Z]{2,5}) with (.+)$/;
+const slotLine = /^([A-Za-z]+, [A-Za-z]+ \d{1,2}, \d{4}, \d{1,2}:\d{2} [AP]M to \d{1,2}:\d{2} [AP]M [A-Z]{2,5}(?:[+-]\d{1,2}(?::\d{2})?)?(?: \([^()]+ at the clinic\))?) with (.+)$/;
 const reviewLine = /^For (.+?), I can offer a (\d+-minute routine cleaning) on (.+)\. No appointment is held\. Would you like me to book it\?$/;
 
 function formatSlot(text: string) {

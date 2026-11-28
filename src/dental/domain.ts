@@ -14,6 +14,7 @@ export type Account = {
 };
 export type Search = {
   service_id: string; date_from: string; date_to: string; limit: number;
+  viewerZone?: string;
   time_preferences?: { not_before: string; not_after: string };
 };
 export type Slot = {
@@ -39,7 +40,7 @@ function localParts(date: Date, tz: string) {
   }
   return Object.fromEntries(fmt.formatToParts(date).map(p => [p.type, p.value]));
 }
-function localStamp(date: Date, tz: string) {
+export function localStamp(date: Date, tz: string) {
   const p = localParts(date,tz);
   return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute+":00"+(p.timeZoneName.slice(3) || "+00:00");
 }
@@ -104,17 +105,29 @@ export function* slots(query: Search, v: Verified, r: Rules, blocks: Blocks): Ge
   const pref=query.time_preferences;
   requireDental(!pref || ([pref.not_before,pref.not_after].every(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x)) && pref.not_before<=pref.not_after),"INVALID_ARGUMENT");
   const window=v.booking_window;
-  requireDental(query.date_from>=window.earliest_local_date && query.date_to<=window.latest_local_date_inclusive,"DATE_OUTSIDE_WINDOW",window);
+  const viewer=query.viewerZone;
+  const shifted=!!viewer && viewer!==r.clinic.timezone;
+  const lower=shifted ? addDays(query.date_from,-2) : query.date_from;
+  const upper=shifted ? addDays(query.date_to,2) : query.date_to;
+  const first=lower<window.earliest_local_date ? window.earliest_local_date : lower;
+  const last=upper>window.latest_local_date_inclusive ? window.latest_local_date_inclusive : upper;
+  requireDental(first<=last,"DATE_OUTSIDE_WINDOW",window);
+  requireDental(shifted || query.date_from>=window.earliest_local_date && query.date_to<=window.latest_local_date_inclusive,"DATE_OUTSIDE_WINDOW",window);
   const pairs=r.resource_pairs.filter(p=>p.enabled).sort((a,b)=>a.pair_id.localeCompare(b.pair_id));
   const tz=r.clinic.timezone;
-  for (let d=query.date_from;d<=query.date_to;d=addDays(d,1)) {
+  for (let d=first;d<=last;d=addDays(d,1)) {
     if (!clinicOpenOn(d,r.calendar)) continue;
     for (const interval of r.calendar.local_open_intervals) {
       const grid=r.calendar.start_grid_minutes;
       const first=Math.ceil(minuteOfDay(interval.start)/grid)*grid;
       for (let minute=first;minute+service.occupancy_minutes<=minuteOfDay(interval.end);minute+=grid) {
-        if (pref && (minute<minuteOfDay(pref.not_before) || minute>minuteOfDay(pref.not_after))) continue;
+        if (!shifted && pref && (minute<minuteOfDay(pref.not_before) || minute>minuteOfDay(pref.not_after))) continue;
         const start=instant(d,minute,tz), end=new Date(+start+service.occupancy_minutes*60000);
+        if (shifted) {
+          const stamp=localStamp(start,viewer);
+          const day=stamp.slice(0,10), time=stamp.slice(11,16);
+          if(day<query.date_from || day>query.date_to || pref && (time<pref.not_before || time>pref.not_after)) continue;
+        }
         for (const pair of pairs) {
           if (blocks.some(b=>((b.resource_type==="chair" && b.resource_id===pair.chair_id) || (b.resource_type==="hygienist" && b.resource_id===pair.hygienist_id)) && Date.parse(b.starts_at)<+end && Date.parse(b.ends_at)>+start)) continue;
           yield {service_id:service.service_id,pair_id:pair.pair_id,chair_id:pair.chair_id,hygienist_id:pair.hygienist_id,

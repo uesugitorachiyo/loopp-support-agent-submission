@@ -3,7 +3,7 @@
   "artifact_kind": "synthetic_resource_schedule",
   "application_execution_status": "NOT_RUN",
   "clinic_id": "demo_clinic_01",
-  "timezone": "America/Los_Angeles",
+  "timezone": "America/New_York",
   "clock_ref": "clinic_config.json#/clock/fixture_now",
   "base_availability": "Every enabled hygienist and chair inherits the clinic open intervals, except resource_blocks and confirmed appointments below. This is a fixture convention, not a staffing assumption for production.",
   "resource_blocks": [
@@ -11,16 +11,16 @@
       "block_id": "block_hygienist_b_20261202_am",
       "resource_type": "hygienist",
       "resource_id": "hygienist_b",
-      "starts_at": "2026-12-02T09:00:00-08:00",
-      "ends_at": "2026-12-02T12:00:00-08:00",
+      "starts_at": "2026-12-02T09:00:00-05:00",
+      "ends_at": "2026-12-02T12:00:00-05:00",
       "reason_label": "Synthetic staff unavailability"
     },
     {
       "block_id": "block_chair_c_20261203_pm",
       "resource_type": "chair",
       "resource_id": "chair_c",
-      "starts_at": "2026-12-03T13:00:00-08:00",
-      "ends_at": "2026-12-03T17:00:00-08:00",
+      "starts_at": "2026-12-03T13:00:00-05:00",
+      "ends_at": "2026-12-03T17:00:00-05:00",
       "reason_label": "Synthetic chair unavailability"
     }
   ],
@@ -33,9 +33,9 @@
       "pair_id": "pair_a",
       "hygienist_id": "hygienist_a",
       "chair_id": "chair_a",
-      "starts_at": "2026-12-01T09:00:00-08:00",
-      "ends_at": "2026-12-01T10:00:00-08:00",
-      "timezone": "America/Los_Angeles",
+      "starts_at": "2026-12-01T09:00:00-05:00",
+      "ends_at": "2026-12-01T10:00:00-05:00",
+      "timezone": "America/New_York",
       "status": "confirmed",
       "source": "Synthetic seed, not created by the application",
       "operation_id": "op_seed_01"
@@ -48,9 +48,9 @@
       "pair_id": "pair_b",
       "hygienist_id": "hygienist_b",
       "chair_id": "chair_b",
-      "starts_at": "2026-12-01T09:00:00-08:00",
-      "ends_at": "2026-12-01T10:00:00-08:00",
-      "timezone": "America/Los_Angeles",
+      "starts_at": "2026-12-01T09:00:00-05:00",
+      "ends_at": "2026-12-01T10:00:00-05:00",
+      "timezone": "America/New_York",
       "status": "confirmed",
       "source": "Synthetic seed, not created by the application",
       "operation_id": "op_seed_02"
@@ -63,9 +63,9 @@
       "pair_id": "pair_c",
       "hygienist_id": "hygienist_c",
       "chair_id": "chair_c",
-      "starts_at": "2026-12-01T09:00:00-08:00",
-      "ends_at": "2026-12-01T10:00:00-08:00",
-      "timezone": "America/Los_Angeles",
+      "starts_at": "2026-12-01T09:00:00-05:00",
+      "ends_at": "2026-12-01T10:00:00-05:00",
+      "timezone": "America/New_York",
       "status": "confirmed",
       "source": "Synthetic seed, not created by the application",
       "operation_id": "op_seed_03"
@@ -78,9 +78,9 @@
       "pair_id": "pair_a",
       "hygienist_id": "hygienist_a",
       "chair_id": "chair_a",
-      "starts_at": "2026-12-01T10:00:00-08:00",
-      "ends_at": "2026-12-01T11:00:00-08:00",
-      "timezone": "America/Los_Angeles",
+      "starts_at": "2026-12-01T10:00:00-05:00",
+      "ends_at": "2026-12-01T11:00:00-05:00",
+      "timezone": "America/New_York",
       "status": "confirmed",
       "source": "Synthetic seed, not created by the application",
       "operation_id": "op_seed_04"
@@ -93,9 +93,9 @@
       "pair_id": "pair_b",
       "hygienist_id": "hygienist_b",
       "chair_id": "chair_b",
-      "starts_at": "2026-12-01T10:00:00-08:00",
-      "ends_at": "2026-12-01T11:00:00-08:00",
-      "timezone": "America/Los_Angeles",
+      "starts_at": "2026-12-01T10:00:00-05:00",
+      "ends_at": "2026-12-01T11:00:00-05:00",
+      "timezone": "America/New_York",
       "status": "confirmed",
       "source": "Synthetic seed, not created by the application",
       "operation_id": "op_seed_05"
@@ -116,19 +116,19 @@
   "named_snapshots": [
     {
       "snapshot_id": "all_busy_tuesday_0900",
-      "starts_at": "2026-12-01T09:00:00-08:00",
+      "starts_at": "2026-12-01T09:00:00-05:00",
       "expected_available_pairs": []
     },
     {
       "snapshot_id": "one_free_tuesday_1000",
-      "starts_at": "2026-12-01T10:00:00-08:00",
+      "starts_at": "2026-12-01T10:00:00-05:00",
       "expected_available_pairs": [
         "pair_c"
       ]
     },
     {
       "snapshot_id": "rehearsal_tuesday_1400",
-      "starts_at": "2026-12-01T14:00:00-08:00",
+      "starts_at": "2026-12-01T14:00:00-05:00",
       "expected_available_pairs": [
         "pair_a",
         "pair_b",
@@ -137,7 +137,7 @@
     },
     {
       "snapshot_id": "rehearsal_tuesday_1530",
-      "starts_at": "2026-12-01T15:30:00-08:00",
+      "starts_at": "2026-12-01T15:30:00-05:00",
       "expected_available_pairs": [
         "pair_a",
         "pair_b",

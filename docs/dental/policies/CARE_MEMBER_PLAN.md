@@ -1,11 +1,11 @@
 ---
 policy_id: POL-MEMBERSHIP-CARE-001
-version: 1.0.0
+version: 1.0.1
 status: current
-effective_from_local_date: 2026-11-26
+effective_from_local_date: 2026-11-27
 clinic_id: demo_clinic_01
 rules_id: dental_booking_rules_v1
-rules_version: 1.0.0
+rules_version: 1.0.1
 audience: care_member
 source_type: synthetic_assessment_policy
 ---
@@ -28,4 +28,4 @@ Missing or contradictory membership and contract records require staff review. T
 
 ## Date calculation
 
-For the explicit test clock of November 30, 2026, the active care-member window is December 1 through December 30, 2026, inclusive. This example is not a frozen rule for normal sessions. Use today's date in America/Los_Angeles each time.
+For the explicit test clock of November 30, 2026, the active care-member window is December 1 through December 30, 2026, inclusive. This example is not a frozen rule for normal sessions. Use today's date in America/New_York each time.

@@ -1,12 +1,13 @@
+import {validZone} from "../timezone.ts";
 import { session } from "../auth.ts";
 import type { CalendarSnapshot, CalendarSeat } from "../ui/calendar-types.ts";
-import { addDays, cells, people, slots, verifyAccount, type Account, type Blocks, type Rules } from "./domain.ts";
+import { localStamp, addDays, cells, people, slots, verifyAccount, type Account, type Blocks, type Rules } from "./domain.ts";
 import { clinic, type DentalDB } from "./store-schema.ts";
 import { demoPatient } from "./demo-session.ts";
 
 export async function readCalendarSnapshot(
     db: DentalDB, rules: Rules, blocks: Blocks, verified: ReturnType<typeof verifyAccount>,
-    patient: string, signedIn: boolean, canReset = false
+    patient: string, signedIn: boolean, canReset = false, zone=rules.clinic.timezone
 ): Promise<CalendarSnapshot> {
     const today = addDays(verified.booking_window.earliest_local_date,-rules.calendar.earliest_booking_local_day_offset);
     const first = verified.booking_window.earliest_local_date, last = verified.booking_window.latest_local_date_inclusive;
@@ -21,7 +22,7 @@ export async function readCalendarSnapshot(
     ]));
     const bookings: CalendarSnapshot["bookings"] = appointments.results.map(record=>{
         const data = JSON.parse(String(record.data));
-        return {id:String(record.id),start:String(data.starts_at_local),end:String(data.ends_at_local),pair:String(data.pair_id)};
+        return {id:String(record.id),start:localStamp(new Date(data.starts_at_utc ?? data.starts_at_local),zone),end:localStamp(new Date(data.ends_at_utc ?? data.ends_at_local),zone),pair:String(data.pair_id)};
     }).sort((a,b)=>a.start.localeCompare(b.start));
     const own = new Set(bookings.map(booking=>booking.id));
     const query = {service_id:"routine_cleaning",date_from:first,date_to:last,limit:1};
@@ -30,7 +31,7 @@ export async function readCalendarSnapshot(
         const staffed = new Set([...slots(query,verified,viewRules,blocks)].map(key));
         const days: CalendarSnapshot["days"] = {};
         for (const slot of slots(query,verified,viewRules,[])) {
-            const start = slot.starts_at_local.slice(0,16);
+            const start = localStamp(new Date(slot.starts_at_utc),zone).slice(0,16);
             const day = days[start.slice(0,10)] ??= {};
             const seats = day[start.slice(11)] ??= {};
             const overlapping = cells(slot,patient,rules.commit.occupancy_cell_minutes)
@@ -52,6 +53,14 @@ export async function readCalendarSnapshot(
         step:rules.calendar.start_grid_minutes,
         seats:rules.resource_pairs.filter(pair=>pair.enabled).map(pair=>pair.pair_id).sort()
     };
+    if(zone!==rules.clinic.timezone){
+        // Calendar bounds follow the local dates of the first and last clinic intervals.
+        const offset=(day:string)=>localStamp(new Date(day+"T12:00:00Z"),rules.clinic.timezone).slice(-6);
+        const dayInZone=(day:string,time:string)=>localStamp(new Date(day+"T"+time+":00"+offset(day)),zone).slice(0,10);
+        const intervals=rules.calendar.local_open_intervals;
+        snapshot.first=dayInZone(first,intervals[0].start);
+        snapshot.last=dayInZone(last,intervals[intervals.length-1].end);
+    }
     return snapshot;
 }
 
@@ -97,8 +106,9 @@ export async function privateCalendar(request: Request, env: CalendarEnv, now=ne
         if (!row) return new Response("Schedule unavailable",{status:503,headers});
         const rules: Rules = JSON.parse(row.config), blocks: Blocks = JSON.parse(row.blocks);
         const verified = verifyAccount(JSON.parse(row.data) as Account,rules,now);
-        const data=await readCalendarSnapshot(db,rules,blocks,verified,patient,true,resetMode!=="disabled");
-        return Response.json({...data,resetRequiresCode:resetMode==="operator",isolatedDemo:env.DENTAL_ISOLATED_DEMO==="true"},{headers});
+        const zone=validZone(new URL(request.url).searchParams.get("zone"));
+        const data=await readCalendarSnapshot(db,rules,blocks,verified,patient,true,resetMode!=="disabled",zone);
+        return Response.json({...data,today:localStamp(now,zone).slice(0,10),resetRequiresCode:resetMode==="operator",isolatedDemo:env.DENTAL_ISOLATED_DEMO==="true"},{headers});
     } catch {
         return new Response("Schedule unavailable",{status:503,headers});
     }

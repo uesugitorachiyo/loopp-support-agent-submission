@@ -103,3 +103,6 @@ html:has(.calendar-host) { overscroll-behavior-x:none; }
 .booking-actions button:hover { background:#f1f1f1; }
 .booking-actions button:first-child:hover { background:#303030; }
 .slot-count.count-3 i { background:white; }
+
+.booking-timezone { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.booking-timezone select { font: inherit; color: inherit; min-height: 44px; max-width: 100%; padding: .4rem .6rem; }

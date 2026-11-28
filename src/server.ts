@@ -1,3 +1,4 @@
+import {validZone} from "./timezone.ts";
 import {newMeter as dentalPolicyMeter} from "./policy/store";
 import {recordingInference} from "./dental/shadow-latency.ts";
 import {recordingSpeech} from "./dental/recording-tts.ts";
@@ -322,6 +323,10 @@ export class MyVoiceAgent extends VoiceAgent<Env> {
                 return;
             }
             // The authenticated websocket route is bound to the session's own room.
+            if(parsed?.type==="viewer_timezone"){
+                connection.setState({...connection.state,viewerZone:validZone(parsed.zone)});
+                return;
+            }
             if(parsed?.type==="conversation_measurements"){
                 connection.send(JSON.stringify({type:"conversation_measurements_result",nonce:parsed.nonce,summary:this.observer.conversationSummary()}));
                 return;
@@ -695,13 +700,15 @@ export class MyVoiceAgent extends VoiceAgent<Env> {
         const dentalPatientId=!this.dentalEnabled?undefined:isolated
             ? await demoPatient(context.request,this.env.SESSION_SIGNING_KEY) : this.dentalPatientForConnection(context.request);
         if (isolated && !dentalPatientId) {connection.close(1008,"Unauthorized");return;}
-        connection.setState({ dentalPatientId, actorId: authenticated.id, sessionKeyId: this.env.SESSION_KEY_ID, expiresAt: authenticated.expiresAt });
+        const zoneCookie=context.request.headers.get("Cookie")?.match(/(?:^|;\s*)loopp_zone=([\w%/+.-]{1,100})(?:;|$)/)?.[1];
+        const viewerZone=validZone(zoneCookie?.replace(/%2F/gi,"/").replace(/%2B/gi,"+"));
+        connection.setState({ viewerZone,...connection.state, dentalPatientId, actorId: authenticated.id, sessionKeyId: this.env.SESSION_KEY_ID, expiresAt: authenticated.expiresAt });
         if (isolated) {
             try { await this.dentalStore(connection); }
             catch { connection.close(1008,"Session unavailable");return; }
         }
         const scheduled = await this.schedule(new Date(Math.ceil(authenticated.expiresAt / 1000) * 1000), "expireConnection", { connectionId: connection.id }, { idempotent: true, retry: { maxAttempts: 1 } });
-        connection.setState({ dentalPatientId, actorId: authenticated.id, sessionKeyId: this.env.SESSION_KEY_ID, expiresAt: authenticated.expiresAt, expiryScheduleId: scheduled.id });
+        connection.setState({ ...connection.state, dentalPatientId, actorId: authenticated.id, sessionKeyId: this.env.SESSION_KEY_ID, expiresAt: authenticated.expiresAt, expiryScheduleId: scheduled.id });
         this.sendHistory(connection);
         this.publishObservations();
         await this.sendWorkflow(connection);
@@ -936,11 +943,13 @@ export class MyVoiceAgent extends VoiceAgent<Env> {
             if (this.ledger.receipt(active.id)?.source==="voice") this.voiceProgress(context.connection,"input_saved",active.id);
             const now=this.dentalNow();
             const day=new Intl.DateTimeFormat("en-CA",{timeZone:defaults.clinic.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+            const viewerZone=validZone((context.connection.state as {viewerZone?:string})?.viewerZone);
+            const viewerDay=new Intl.DateTimeFormat("en-CA",{timeZone:viewerZone,year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
             const events:ToolEvent[]=[];
             const prior=this.ledger.context;
             const history = this.ledger.dentalMessages(active.id);
             const fastVoice=this.recordingVoiceTiming && this.ledger.receipt(active.id)?.source==="voice";
-            return dentalConversation({ai:this.modelBinding(active.id),store,eventId,text:transcript,today:day,requestId:active.id,history,availabilityFirst:fastVoice,
+            return dentalConversation({ai:this.modelBinding(active.id),store,eventId,text:transcript,today:viewerDay,viewerZone,requestId:active.id,history,availabilityFirst:fastVoice,
                 resolveIntent:async (turn,signal)=>{
                     assertCurrent();
                     const stages:Parameters<typeof recordingInference>[0]=[];

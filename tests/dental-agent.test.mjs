@@ -8,7 +8,7 @@ import { defaults, DentalError } from "../src/dental/domain.ts";
 import { TurnLedger } from "../src/conversation.ts";
 
 const proposal = {
-    proposal_id:"proposal-owned",proposal_revision:2,starts_at_local:"2026-12-01T14:00:00-08:00",ends_at_local:"2026-12-01T15:00:00-08:00",
+    proposal_id:"proposal-owned",proposal_revision:2,starts_at_local:"2026-12-01T14:00:00-05:00",ends_at_local:"2026-12-01T15:00:00-05:00",
     pair_id:"pair_a",policy_evidence_id:"evidence",presented:true,effective_plan:"care_member",rules_version:"1.0.0"
 };
 const verified = {display_name:"Demo Patient",adult_registration:true,registration_status:"existing",eligible_for_routine_cleaning:true,
@@ -51,7 +51,7 @@ test("a restated date with separated start times checks only those starts in ord
     const fx=fixture(text,[],{async currentProposal(){return null},async search(query){
         queries.push(query.time_preferences);
         const clock=query.time_preferences.not_before;
-        return {candidates:[{...proposal,candidate_id:clock,starts_at_local:"2026-12-16T"+clock+":00-08:00"}]};
+        return {candidates:[{...proposal,candidate_id:clock,starts_at_local:"2026-12-16T"+clock+":00-05:00"}]};
     }});
     const search={intent:"search",dateFrom:"2026-12-16",exactStarts:["10:00","14:00"]};
     fx.input.resolvedIntent=parseRecordingIntent(JSON.stringify(search),text);
@@ -67,7 +67,7 @@ test("recording availability answers preserve explicitly requested policy order"
     for(const includePolicy of [false,true]){
         const fx=fixture(includePolicy?"Please explain my membership first, then check the available times.":"Could you check the available times?",[],{
             async currentProposal(){return null;},
-            async search(){return {candidates:["10:00","11:00"].map((time,i)=>({...proposal,candidate_id:String(i),starts_at_local:"2026-12-16T"+time+":00-08:00"}))};}
+            async search(){return {candidates:["10:00","11:00"].map((time,i)=>({...proposal,candidate_id:String(i),starts_at_local:"2026-12-16T"+time+":00-05:00"}))};}
         });
         fx.input.availabilityFirst=true;
         fx.input.resolvedIntent={intent:"search",dateFrom:"2026-12-16",notBefore:"10:00",notAfter:"14:00",includePolicy};
@@ -94,7 +94,7 @@ test("compound cleaning requests explain the verified plan before checking the r
                 assert.equal(query.date_from,"2026-12-01");
                 assert.equal(query.date_to,query.date_from);
                 assert.deepEqual(query.time_preferences,{not_before:"10:00",not_after:"10:00"});
-                return {candidates:[{...proposal,candidate_id:"ten-am",starts_at_local:"2026-12-01T10:00:00-08:00"}]};
+                return {candidates:[{...proposal,candidate_id:"ten-am",starts_at_local:"2026-12-01T10:00:00-05:00"}]};
             }
         });
         fx.input.retrieve = async () => [{...passage,heading:"Active membership and booking window",
@@ -136,9 +136,9 @@ test("the reported voice conversation keeps December 2 through a time correction
     const queries = [];
     const openings = {
         "10:00": { ...proposal, candidate_id:"morning", proposal_id:"morning-proposal",
-            starts_at_local:"2026-12-02T10:00:00-08:00", ends_at_local:"2026-12-02T11:00:00-08:00" },
+            starts_at_local:"2026-12-02T10:00:00-05:00", ends_at_local:"2026-12-02T11:00:00-05:00" },
         "14:00": { ...proposal, candidate_id:"afternoon", proposal_id:"afternoon-proposal",
-            starts_at_local:"2026-12-02T14:00:00-08:00", ends_at_local:"2026-12-02T15:00:00-08:00" }
+            starts_at_local:"2026-12-02T14:00:00-05:00", ends_at_local:"2026-12-02T15:00:00-05:00" }
     };
     const turns = [
         ["What appointments do I have?", /no saved appointments/],
@@ -219,7 +219,7 @@ test("a fresh conversation rejects early voice assent and an interrupted date ca
             assert.deepEqual(query.time_preferences,{not_before:"14:00",not_after:"14:00"});
             return {candidates:[{...proposal,candidate_id:"afternoon"}]};
         },
-        async prepare(){return {...proposal, starts_at_local:"2026-12-02T14:00:00-08:00",ends_at_local:"2026-12-02T15:00:00-08:00"};}
+        async prepare(){return {...proposal, starts_at_local:"2026-12-02T14:00:00-05:00",ends_at_local:"2026-12-02T15:00:00-05:00"};}
     });
     correction.input.history = [{role:"user",content:"Can you check December second at ten AM?"}];
     assert.match((await consume(correction.input)).join(""), /December 2, 2026, 2:00 PM/);
@@ -229,9 +229,9 @@ test("a fresh conversation rejects early voice assent and an interrupted date ca
 
 test("a spoken statement of preference replaces the time without changing the date or confirming", async () => {
     const offeredMorning = {...proposal,
-        starts_at_local:"2026-12-02T10:00:00-08:00",ends_at_local:"2026-12-02T11:00:00-08:00"};
+        starts_at_local:"2026-12-02T10:00:00-05:00",ends_at_local:"2026-12-02T11:00:00-05:00"};
     const offeredAfternoon = {...offeredMorning,proposal_id:"afternoon",proposal_revision:3,
-        starts_at_local:"2026-12-02T14:00:00-08:00",ends_at_local:"2026-12-02T15:00:00-08:00"};
+        starts_at_local:"2026-12-02T14:00:00-05:00",ends_at_local:"2026-12-02T15:00:00-05:00"};
     for (const text of ["I actually could take 2 PM instead.","I could take two p.m. instead.",
         "Actually, I can do 2 p.m. instead.","I would prefer two PM instead.",
         "Oh, actually, two PM.", "No. No. I want the two PM on the same day."]) {
@@ -276,7 +276,7 @@ test("an upcoming demo appointment suppresses new offers and directs the patient
     }
 });
 
-const timeQuestion = "What time or time range works for you, in Pacific time?";
+const timeQuestion = "What time or time range works for you, in Eastern time?";
 
 test("a request to find a cleaning next week searches the upcoming calendar week without a model call", async () => {
     for (const [today, dateFrom, dateTo, opening] of [
@@ -289,7 +289,7 @@ test("a request to find a cleaning next week searches the upcoming calendar week
                 assert.equal(query.date_from,dateFrom);
                 assert.equal(query.date_to,dateTo);
                 return {candidates:["09","10"].map(hour=>({...proposal,candidate_id:hour,
-                    starts_at_local:opening+"T"+hour+":00:00-08:00",ends_at_local:opening+"T"+(Number(hour)+1)+":00:00-08:00"}))};
+                    starts_at_local:opening+"T"+hour+":00:00-05:00",ends_at_local:opening+"T"+(Number(hour)+1)+":00:00-05:00"}))};
             }
         });
         fx.input.today=today;
@@ -330,7 +330,7 @@ test("a time-only answer outside clinic hours cannot get stuck waiting for the p
         fx.input.previousCompletedReply = timeQuestion;
         let calls = 0;
         fx.input.ai = { async run() { calls++; throw new DOMException("Timed out", "TimeoutError"); } };
-        assert.match((await consume(fx.input)).join(""), /outside the clinic's opening hours.*Pacific time/);
+        assert.match((await consume(fx.input)).join(""), /outside the clinic's opening hours.*Eastern time/);
         assert.equal(calls, 0);
         assert.deepEqual(fx.events, []);
         assert.deepEqual(fx.registrations, []);
@@ -369,7 +369,7 @@ test("Friday the week after next uses the clinic calendar and asks for AM or PM"
     for (const [today, text, date] of examples) {
         const fx = fixture(text, [], { async currentProposal() { return null; } });
         fx.input.today = today;
-        assert.equal((await consume(fx.input)).join(""), "Did you mean AM or PM? For " + date + ", in Pacific time.");
+        assert.equal((await consume(fx.input)).join(""), "Did you mean AM or PM? For " + date + ", in Eastern time.");
         assert.equal(fx.saved.state.lastDate, date);
         assert.equal(fx.input.ai.calls, 0);
         assert.deepEqual(fx.events, []);
@@ -389,7 +389,7 @@ test("Friday the week after next uses the clinic calendar and asks for AM or PM"
     for (const [today, text, date] of examples) {
         const fx = fixture(text, [], { async currentProposal() { return null; } });
         fx.input.today = today;
-        assert.equal((await consume(fx.input)).join(""), "Did you mean AM or PM? For " + date + ", in Pacific time.");
+        assert.equal((await consume(fx.input)).join(""), "Did you mean AM or PM? For " + date + ", in Eastern time.");
         assert.equal(fx.saved.state.lastDate, date);
         assert.equal(fx.input.ai.calls, 0);
         assert.deepEqual(fx.events, []);
@@ -437,9 +437,9 @@ test("Monday clarification saves the date, handles yes or no, and asks AM or PM 
     const prior = "Do you mean Monday, November 30? " + timeQuestion;
     const changes = {async currentProposal(){return null;}, async search(){assert.fail("No search before a time preference");}};
     for (const [text, expected, saved] of [
-        ["Yes", "What time or time range works for you on Monday, November 30, in Pacific time?", "2026-11-30"],
+        ["Yes", "What time or time range works for you on Monday, November 30, in Eastern time?", "2026-11-30"],
         ["No", "Which calendar date works for your cleaning?", undefined],
-        ["10", "Did you mean AM or PM? For 2026-11-30, in Pacific time.", "2026-11-30"]
+        ["10", "Did you mean AM or PM? For 2026-11-30, in Eastern time.", "2026-11-30"]
     ]) {
         const fx = fixture(text, [], changes);
         fx.input.today = "2026-11-26";
@@ -540,7 +540,7 @@ test("spoken times search the exact hour after the weekday prompt", async () => 
     const patterns = [["Ten AM.",10,/10:00 AM/], ["ten a.m.",10,/10:00 AM/], ["10 a.m.",10,/10:00 AM/],
         ["Actually, could you check two p m instead?",14,/2:00 PM/]];
     for (const [phrase, hour, label] of patterns) {
-        const offer = {...proposal, starts_at_local:`2026-12-09T${hour}:00:00-08:00`, ends_at_local:`2026-12-09T${hour+1}:00:00-08:00`};
+        const offer = {...proposal, starts_at_local:`2026-12-09T${hour}:00:00-05:00`, ends_at_local:`2026-12-09T${hour+1}:00:00-05:00`};
         let searches = 0;
         const fx = fixture(phrase, [], {
             async currentProposal(){return null;},
@@ -573,7 +573,7 @@ test("an explicit request to compare two dates searches those dates only and doe
             assert.equal(query.date_from,query.date_to);
             requested.push(query.date_from);
             const date=query.date_from;
-            return {candidates:[{...proposal,candidate_id:date,starts_at_local:date+"T10:00:00-08:00",ends_at_local:date+"T11:00:00-08:00"}]};
+            return {candidates:[{...proposal,candidate_id:date,starts_at_local:date+"T10:00:00-05:00",ends_at_local:date+"T11:00:00-05:00"}]};
         },
         async prepare(){assert.fail("Comparing dates must not prepare a proposal");}
     });
@@ -596,7 +596,7 @@ test("an unlisted time is checked directly on the date of the displayed openings
             return {candidates:[openAtTwo]};
         }
     });
-    fx.input.state.choices=[{...proposal,candidate_id:"listed-morning",starts_at_local:"2026-12-01T09:00:00-08:00"}];
+    fx.input.state.choices=[{...proposal,candidate_id:"listed-morning",starts_at_local:"2026-12-01T09:00:00-05:00"}];
     fx.input.previousCompletedReply="Available cleanings: 1. Tuesday at 9. Which option would you like? Nothing has been held.";
     assert.match((await consume(fx.input)).join(""),/December 1, 2026, 2:00 PM.*Would you like me to book it/);
     assert.equal(fx.input.ai.calls,0);
@@ -606,8 +606,8 @@ test("an unlisted time is checked directly on the date of the displayed openings
 test("a time after a multi-day list needs a date and keeps the numbered choices", async () => {
     const fx=fixture("Can you check 2 PM?", [], {async currentProposal(){return null;}});
     const choices=[
-        {...proposal,candidate_id:"monday",starts_at_local:"2026-12-07T09:00:00-08:00"},
-        {...proposal,candidate_id:"tuesday",starts_at_local:"2026-12-08T09:00:00-08:00"}
+        {...proposal,candidate_id:"monday",starts_at_local:"2026-12-07T09:00:00-05:00"},
+        {...proposal,candidate_id:"tuesday",starts_at_local:"2026-12-08T09:00:00-05:00"}
     ];
     fx.input.state.choices=choices;
     fx.input.previousCompletedReply="Available cleanings: 1. Monday at 9. 2. Tuesday at 9. Which option would you like? You can also ask me to check another time. Nothing has been held.";
@@ -644,9 +644,9 @@ test("the reported November 30 times retain the date through AM or PM clarificat
         const first = fixture(text, [], { async currentProposal() { return null; } });
         first.input.today = "2026-11-26";
         const ask = (await consume(first.input)).join("");
-        assert.equal(ask, "Did you mean AM or PM? For 2026-11-30, in Pacific time.");
+        assert.equal(ask, "Did you mean AM or PM? For 2026-11-30, in Eastern time.");
         assert.deepEqual(first.events, []);
-        const offer = {...proposal, starts_at_local:"2026-11-30T10:30:00-08:00", ends_at_local:"2026-11-30T11:30:00-08:00"};
+        const offer = {...proposal, starts_at_local:"2026-11-30T10:30:00-05:00", ends_at_local:"2026-11-30T11:30:00-05:00"};
         const next = fixture(period, [], {
             async currentProposal() { return null; },
             async activeRules() { return defaults; },
@@ -673,7 +673,7 @@ test("explicit times keep the clarified date and respect the morning, lunch and 
     const date = "2026-12-11";
     for (const text of ["7:30 AM", "午後七時半", "午前五時半", "5:30 PM", "正午", "12 AM"]) {
         const fx = fixture(text, [], { async currentProposal() { return null; }, async activeRules() { return defaults; } });
-        fx.input.previousCompletedReply = "Did you mean AM or PM? For " + date + ", in Pacific time.";
+        fx.input.previousCompletedReply = "Did you mean AM or PM? For " + date + ", in Eastern time.";
         fx.input.state.lastDate = date;
         assert.match((await consume(fx.input)).join(""), /outside the clinic's opening hours.*2026-12-11/);
         assert.equal(fx.input.ai.calls, 0);
@@ -690,7 +690,7 @@ test("explicit times keep the clarified date and respect the morning, lunch and 
                 return { candidates: [] };
             }
         });
-        fx.input.previousCompletedReply = "Did you mean AM or PM? For " + date + ", in Pacific time.";
+        fx.input.previousCompletedReply = "Did you mean AM or PM? For " + date + ", in Eastern time.";
         fx.input.state.lastDate = date;
         assert.match((await consume(fx.input)).join(""), /There is no opening/);
         assert.equal(fx.input.ai.calls, 0);
@@ -820,7 +820,7 @@ test("after a saved booking, reassurance checks the receipt and other openings s
         ...changes,
         async search(query){
             assert.equal(query.date_from,"2026-12-01");
-            return {candidates:[{...proposal,candidate_id:"other-1"},{...proposal,candidate_id:"other-2",starts_at_local:"2026-12-01T16:00:00-08:00"}]};
+            return {candidates:[{...proposal,candidate_id:"other-1"},{...proposal,candidate_id:"other-2",starts_at_local:"2026-12-01T16:00:00-05:00"}]};
         }
     });
     assert.match((await consume(openings.input)).join(""), /Available cleanings:/);
@@ -865,7 +865,7 @@ test("a mixed request sends the saved booking change to reception and only searc
             async currentProposal() { return null; },
             async search() { return { candidates: [
                 { ...proposal, candidate_id: "one" },
-                { ...proposal, candidate_id: "two", starts_at_local: "2026-12-01T15:00:00-08:00", ends_at_local: "2026-12-01T16:00:00-08:00" }
+                { ...proposal, candidate_id: "two", starts_at_local: "2026-12-01T15:00:00-05:00", ends_at_local: "2026-12-01T16:00:00-05:00" }
             ] }; }
         });
     const reply = (await consume(fx.input)).join("");
@@ -910,10 +910,10 @@ test("planner fails closed on malformed, out-of-schema or ambiguous confirmation
 });
 test("recorded search encodings normalize only equivalent clinic-local start times",()=>{
     const base={intent:"search",dateFrom:"2026-12-02",dateTo:"2026-12-02",notBefore:"14:00",notAfter:"14:00"};
-    for(const value of ["14:00:00","2026-12-02T14:00:00-08:00","2026-12-02T14:00","2026-12-02T14:00:00"])
+    for(const value of ["14:00:00","2026-12-02T14:00:00-05:00","2026-12-02T14:00","2026-12-02T14:00:00"])
         assert.deepEqual(parseIntent(JSON.stringify({...base,notBefore:value,notAfter:value})),base);
     assert.deepEqual(parseIntent("```json\n"+JSON.stringify(base)+"\n```"),base);
-    for(const value of ["2026-12-10T14:00:00-08:00","2026-12-02T14:00:00-05:00","14:00:32","2026-12-03T14:00","2026-12-02T24:00","2026-12-02T14:00:01"])
+    for(const value of ["2026-12-10T14:00:00-05:00","2026-12-02T14:00:00-08:00","14:00:32","2026-12-03T14:00","2026-12-02T24:00","2026-12-02T14:00:01"])
         assert.equal(parseIntent(JSON.stringify({...base,notBefore:value})).intent,"clarify");
     assert.equal(parseIntent('```json\n{"intent":"affirm"}\n```').intent,"clarify");
 });
@@ -942,7 +942,7 @@ test("real tool boundaries stream verified policy before the searched and prepar
     assert.match(first.value,/2026-12-30/);
     assert.deepEqual(fx.events.filter(e=>e.phase==="completed").map(e=>e.name),["verify_patient_context","retrieve_policy"]);
     let tail="";for await (const part of stream)tail+=part;
-    assert.match(tail,/2:00 PM to 3:00 PM PST/);assert.match(tail,/No appointment is held/);
+    assert.match(tail,/2:00 PM to 3:00 PM EST/);assert.match(tail,/No appointment is held/);
     assert.deepEqual(fx.events.filter(e=>e.phase==="completed").map(e=>e.name),["verify_patient_context","retrieve_policy","search_availability","prepare_booking"]);
     assert.equal(fx.writes.length,0);assert.equal(fx.saved.proposal.proposal_revision,2);
 });
@@ -974,7 +974,7 @@ test("short time-first bookings retain the date while asking for AM or PM", asyn
 });
 
 test("a short booking request checks the requested slot, and yes alone confirms only a completed offer", async () => {
-    const morning = {...proposal, starts_at_local:"2026-12-01T11:00:00-08:00", ends_at_local:"2026-12-01T12:00:00-08:00"};
+    const morning = {...proposal, starts_at_local:"2026-12-01T11:00:00-05:00", ends_at_local:"2026-12-01T12:00:00-05:00"};
     const request = fixture("book Dec 1 11am", [], {
         async currentProposal(){return null;},
         async search(query){
@@ -987,7 +987,7 @@ test("a short booking request checks the requested slot, and yes alone confirms 
     });
     request.input.today = "2026-11-26";
     const offer = (await consume(request.input)).join("");
-    assert.match(offer, /Tuesday, December 1, 2026, 11:00 AM to 12:00 PM PST.*Would you like me to book it\?$/);
+    assert.match(offer, /Tuesday, December 1, 2026, 11:00 AM to 12:00 PM EST.*Would you like me to book it\?$/);
     assert.deepEqual(request.writes, []);
 
     const confirmation = fixture("yes", [], {
@@ -1076,7 +1076,7 @@ test("a planner outage keeps ambiguous input read-only and never plans bound con
     }
 });
 test("ambiguous verification re-presents the same slot; the next clear confirmation saves it only once",async()=>{
-    const nine={...proposal,starts_at_local:"2026-12-02T09:00:00-08:00",ends_at_local:"2026-12-02T10:00:00-08:00"};
+    const nine={...proposal,starts_at_local:"2026-12-02T09:00:00-05:00",ends_at_local:"2026-12-02T10:00:00-05:00"};
     let current=nine, writes=0, lastOperation;
     const store={
         async currentProposal(){return current;},
@@ -1119,7 +1119,7 @@ test("a lost slot reports the attempted time and the result of this confirmation
         });
         fx.input.previousCompletedOffer=completedOffer;
         const reply=(await consume(fx.input)).join("");
-        if(outcome==="failed") assert.match(reply,/December 1.*2:00 PM PST.*opening is no longer available.*didn't add an appointment in this conversation/);
+        if(outcome==="failed") assert.match(reply,/December 1.*2:00 PM EST.*opening is no longer available.*didn't add an appointment in this conversation/);
         if(outcome==="succeeded") assert.match(reply,/is booked.*appointment-saved/);
         if(outcome==="unknown") assert.match(reply,/still unverified/);
         assert.equal(fx.events.filter(e=>e.name==="confirm_booking"&&e.phase==="start").length,1);
@@ -1180,7 +1180,7 @@ for (const [request,date] of [
                 assert.equal(q.time_preferences.not_after,t);
                 assert.equal(q.date_from,date);assert.equal(q.date_to,q.date_from);
                 queries.push(t);
-                return {candidates:available.includes(t)?[{...proposal,candidate_id:t,starts_at_local:date+"T"+t+":00-08:00",ends_at_local:date+"T"+(t==="10:00"?"11":"15")+":00:00-08:00"}]:[]};
+                return {candidates:available.includes(t)?[{...proposal,candidate_id:t,starts_at_local:date+"T"+t+":00-05:00",ends_at_local:date+"T"+(t==="10:00"?"11":"15")+":00:00-05:00"}]:[]};
             }
         });
         fx.input.resolvedIntent={intent:"search",dateFrom:date,notBefore:"10:00",notAfter:"14:00"};

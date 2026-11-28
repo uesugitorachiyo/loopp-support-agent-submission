@@ -23,31 +23,31 @@ test("Local workerd D1 commits occupancy and rejects policy retirement inside th
   };
   const store=new DentalStore(binding,{patientId:"pat_demo_member_01",conversationId:"local-d1",expiresAt:Date.now()+60000},()=>new Date("2026-11-30T17:00:00Z"));
   await store.initialize();
-  const thursday = new DentalStore(binding, {
+  const friday = new DentalStore(binding, {
     patientId:"pat_demo_member_01", conversationId:"relative-date", expiresAt:Date.now()+60000
-  }, () => new Date("2026-11-26T16:00:00-08:00"));
-  await thursday.initialize();
+  }, () => new Date("2026-11-27T16:00:00-05:00"));
+  await friday.initialize();
   let state = {}, previousCompletedReply;
   async function mondayTurn(text) {
-    const eventId = await thursday.finalInput(await thursday.startInput(), text);
+    const eventId = await friday.finalInput(await friday.startInput(), text);
     const chunks = [];
     for await (const part of dentalConversation({
       ai:{run(){ assert.fail("Resolving the date and time should not call the model"); }},
-      store:thursday, eventId, text, today:"2026-11-26", previousCompletedReply,
+      store:friday, eventId, text, today:"2026-11-27", previousCompletedReply,
       requestId:crypto.randomUUID(), history:[], state, signal:new AbortController().signal,
       assertCurrent(){}, publish(){}, registered(){ assert.fail("Search should not register a booking"); },
       save(data){ state=data.state; },
-      async retrieve(){ return (await bookingEvidence({binding:db},thursday)).sources; }
+      async retrieve(){ return (await bookingEvidence({binding:db},friday)).sources; }
     })) chunks.push(part);
     previousCompletedReply=chunks.join("");
     return previousCompletedReply;
   }
   assert.equal(await mondayTurn("I want cleaning on next Monday."),
-    "Do you mean Monday, November 30? What time or time range works for you, in Pacific time?");
+    "Do you mean Monday, November 30? What time or time range works for you, in Eastern time?");
   assert.equal((await db.prepare("SELECT count(*) AS n FROM dental_candidates").first()).n,0);
   assert.match(await mondayTurn("10"), /AM or PM.*2026-11-30/);
   assert.match(await mondayTurn("AM"), /Monday, November 30, 2026, 10:00 AM/);
-  assert.equal((await thursday.appointments()).appointments.length, 0);
+  assert.equal((await friday.appointments()).appointments.length, 0);
 
   async function operation(time) {
     const e=await bookingEvidence({binding:db},store);

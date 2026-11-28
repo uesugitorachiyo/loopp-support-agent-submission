@@ -93,8 +93,8 @@ test("DENTAL-10 a fresh active patient commits once while the expired account st
     assert.equal(saved.length, 1);
     assert.equal(saved[0].appointment_id, (await store.status(operation)).appointment_id);
     assert.equal(saved[0].patient_id, fresh);
-    assert.equal(saved[0].starts_at_local, "2026-12-18T10:00:00-08:00");
-    assert.equal(saved[0].ends_at_local, "2026-12-18T11:00:00-08:00");
+    assert.equal(saved[0].starts_at_local, "2026-12-18T10:00:00-05:00");
+    assert.equal(saved[0].ends_at_local, "2026-12-18T11:00:00-05:00");
   }
 });
 

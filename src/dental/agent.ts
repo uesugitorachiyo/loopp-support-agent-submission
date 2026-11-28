@@ -1,3 +1,4 @@
+import {localStamp} from "./domain.ts";
 import { verifyProposalConsent, interpretDentalTurn, type Choice, type DentalIntent, type ProposalRef } from "./agent-intent.ts";
 import { addDays, clinicOpenOn, DentalError, defaults, validDate } from "./domain.ts";
 import type { DentalStore } from "./store.ts";
@@ -24,6 +25,7 @@ export type DentalState = {
 type Input = {
     resolvedIntent?: DentalIntent;
     resolveIntent?: (turn:Parameters<typeof interpretDentalTurn>[1], signal:AbortSignal)=>Promise<DentalIntent>;
+    viewerZone?: string;
     availabilityFirst?: boolean;
     trace?:(stage:string,detail:unknown)=>void;
     ai: Ai; store: DentalStore; eventId: string; text: string; today: string; requestId: string;
@@ -40,18 +42,16 @@ type Input = {
 
 const bookingOfferPrompt = "No appointment is held. Would you like me to book it?";
 
-function slotText(slot: {starts_at_local:string; ends_at_local?:string; pair_id:string}) {
-    const tz = defaults.clinic.timezone;
+function formatSlot(slot: {starts_at_local:string; ends_at_local?:string; pair_id:string}, tz=defaults.clinic.timezone) {
     const date = new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"long",month:"long",day:"numeric",year:"numeric"});
     const time = new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit"});
     const end = new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"numeric",minute:"2-digit",timeZoneName:"short"});
     const pair = defaults.resource_pairs.find(item=>item.pair_id === slot.pair_id);
     const start = new Date(slot.starts_at_local);
     const range = slot.ends_at_local ? time.format(start) + " to " + end.format(new Date(slot.ends_at_local)) : end.format(start);
-    return `${date.format(start)}, ${range} with ${pair?.hygienist_label ?? slot.pair_id} (${pair?.chair_label ?? slot.pair_id})`;
+    const clinic = tz===defaults.clinic.timezone ? "" : " ("+new Intl.DateTimeFormat("en-US",{timeZone:defaults.clinic.timezone,month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(start)+" at the clinic)";
+    return `${date.format(start)}, ${range}${clinic} with ${pair?.hygienist_label ?? slot.pair_id} (${pair?.chair_label ?? slot.pair_id})`;
 }
-const questions = {date:"Which calendar date works for your cleaning?",time:"What time or time range works for you, in Pacific time?",choice:"Which of the listed options would you like?",request:"Would you like to check cleaning times, review your booking window, or look up your saved appointment?"};
-const openingHoursReply = "That time is outside the clinic's opening hours. " + questions.time;
 const englishHours = "one two three four five six seven eight nine ten eleven twelve".split(" ");
 const timeWithPeriod = new RegExp("^(1[0-2]|[1-9]|" + englishHours.join("|") +
     ")(?::([0-5]\\d))?\\s*(a[.,]?\\s*m\\.?|p[.,]?\\s*m\\.?|in the morning|in the afternoon|in the evening)$");
@@ -185,17 +185,10 @@ function planAndCleaningRequest(text: string, today: string) {
     }
 }
 
-const timeContext = (date?: string) => date ? "For " + date + ", in Pacific time." : "Please use Pacific time.";
-const ambiguousTimeReply = (date?: string) => "Did you mean AM or PM? " + timeContext(date);
-const datedOpeningHoursReply = (date: string) => openingHoursReply + " I kept " + date + " as your requested date.";
 const calendarDateLabel = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC", weekday: "long", month: "long", day: "numeric"
 });
 const labelDate = (date: string) => calendarDateLabel.format(new Date(date + "T12:00:00Z"));
-const confirmDateAndAskTime = (date: string) =>
-    "Do you mean " + labelDate(date) + "? " + questions.time;
-const askTimeForDate = (date: string) =>
-    "What time or time range works for you on " + labelDate(date) + ", in Pacific time?";
 const askDateChoice = (dates: string[]) =>
     "I can check " + dates.map(labelDate).join(" or ") + ". Which day and time works better? I can also show openings for both.";
 const askDayInWeek = (monday: string) => "Which day works for you in the week of " + labelDate(monday) + "?";
@@ -206,7 +199,7 @@ const alreadyBookedRequest = /\b(?:openings?|availability|available (?:slots?|ti
 const verifySavedBooking = /^(?:are you sure(?: (?:it(?:'s| is) (?:booked|saved)|you booked it))?|is (?:it|my (?:appointment|booking|cleaning)) (?:really )?(?:booked|saved|confirmed)|did you (?:actually )?book it|look it up)$/;
 const shortConsent = /^(?:(?:yes|yeah)(?:[,.]?\s+(?:please(?: book it)?|(?:and )?book ?it))?|book ?it|please,?\s+yes)[.!]?$/i;
 const openingsPrompt = "Which option would you like? You can also ask me to check another time. Nothing has been held.";
-export const openingList = (choices: Choice[]) => choices.map((choice,i)=>(i+1)+". "+slotText(choice)).join(". ") + ". " + openingsPrompt;
+export const openingList = (choices: Choice[],zone=defaults.clinic.timezone) => choices.map((choice,i)=>(i+1)+". "+formatSlot(choice,zone)).join(". ") + ". " + openingsPrompt;
 const previousOpeningsPrompt = "Which option would you like? Nothing has been held.";
 const unsureAboutChoice = /^(?:(?:hmm|um|well)[, ]+)*(?:maybe(?: (?:this|that)(?: one)?| later)?|perhaps(?: (?:this|that)(?: one)?)?|i(?:'m| am) not sure(?: yet)?|i might (?:pick|go with) (?:this|that)(?: one)?|let me think(?: about it)?|i(?:'m| am) still deciding)$/;
 
@@ -243,9 +236,24 @@ const knownErrors:Record<string,string> = {
 
 export async function* dentalConversation(input: Input): AsyncGenerator<string> {
     const {store, text, eventId, requestId} = input;
+    const zone=input.viewerZone ?? defaults.clinic.timezone;
+    const clinicTime=zone===defaults.clinic.timezone;
+    const zoneLabel=clinicTime ? "Eastern time" : zone.replaceAll("_"," ")+" time";
+    const questions = {date:"Which calendar date works for your cleaning?",time:"What time or time range works for you, in "+zoneLabel+"?",choice:"Which of the listed options would you like?",request:"Would you like to check cleaning times, review your booking window, or look up your saved appointment?"};
+    const openingHoursReply = "That time is outside the clinic's opening hours. " + questions.time;
+    const timeContext = (date?: string) => date ? "For " + date + ", in "+zoneLabel+"." : "Please use "+zoneLabel+".";
+    const ambiguousTimeReply = (date?: string) => "Did you mean AM or PM? " + timeContext(date);
+    const datedOpeningHoursReply = (date: string) => openingHoursReply + " I kept " + date + " as your requested date.";
+    const confirmDateAndAskTime = (date: string) =>
+        "Do you mean " + labelDate(date) + "? " + questions.time;
+    const askTimeForDate = (date: string) =>
+        "What time or time range works for you on " + labelDate(date) + ", in "+zoneLabel+"?";
+    const slotText=(slot:Parameters<typeof formatSlot>[0])=>formatSlot(slot,zone);
+    const list=(choices:Choice[])=>openingList(choices,zone);
+    const userDay=(slot?:{starts_at_local:string}|null)=>slot ? localStamp(new Date(slot.starts_at_local),zone).slice(0,10) : undefined;
     const searchSlots = (query:Parameters<DentalStore["search"]>[0]) => {
         input.trace?.("availability query",query);
-        return store.search(query);
+        return store.search(clinicTime ? query : {...query,viewerZone:zone});
     };
     const signal = AbortSignal.any([input.signal, AbortSignal.timeout(20000)]);
     const guard = () => { signal.throwIfAborted(); input.assertCurrent(); };
@@ -257,6 +265,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
     let activeRules: ReturnType<DentalStore["activeRules"]> | undefined;
     const rulesForTurn = () => activeRules ??= boundedRead(() => store.activeRules(), signal);
     async function closedDayReply(date: string) {
+        if(!clinicTime)return;
         const {calendar} = await rulesForTurn();
         guard();
         if (clinicOpenOn(date, calendar)) return;
@@ -323,7 +332,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             return `Your routine cleaning is booked for ${slotText(result.appointment_summary)}. Your saved appointment reference is ${result.appointment_id}.`;
         if(result?.status==="failed" && result.error_code==="SLOT_UNAVAILABLE" && result.unavailable_start) {
             const start = new Intl.DateTimeFormat("en-US",{
-                timeZone:defaults.clinic.timezone,month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"
+                timeZone:zone,month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"
             }).format(new Date(result.unavailable_start));
             return `I tried to book ${start}, but that opening is no longer available. This confirmation didn't add an appointment in this conversation. What other time should I check?`;
         }
@@ -481,7 +490,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
         if (!proposal || selectedDay || replacesProposedDay) {
             const askingForDatedTime = !!priorDate && (reply === confirmDateAndAskTime(priorDate) ||
                 reply?.endsWith(askTimeForDate(priorDate)));
-            const listedDays = new Set(state.choices?.map(choice=>choice.starts_at_local.slice(0,10)));
+            const listedDays = new Set(state.choices?.map(choice=>userDay(choice)!));
             const afterOpenings = reply?.trimEnd().endsWith(openingsPrompt) || reply?.trimEnd().endsWith(previousOpeningsPrompt);
             if (!selectedDay && afterOpenings && listedDays.size > 1 && standaloneTime(timePreference)) {
                 state.dateOptions = [...listedDays];
@@ -538,7 +547,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
                 const rules = await rulesForTurn();
                 guard();
                 state.pendingLocalTime = undefined;
-                if (!rules.calendar.local_open_intervals.some(({start, end}) => time.clock >= start && time.clock < end)) {
+                if (clinicTime && !rules.calendar.local_open_intervals.some(({start, end}) => time.clock >= start && time.clock < end)) {
                     state.lastDate = date;
                     state.choices = [];
                     state.policyClarification = undefined;
@@ -559,7 +568,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             const interruptedDate = previousInput?.role === "user"
                 ? explicitCleaningDate(previousInput.content, input.today, false) : undefined;
             const amendmentDate = interruptedDate && standaloneTime(interruptedDate.time) ? interruptedDate.date
-                : proposal?.starts_at_local.slice(0,10) ?? priorDate;
+                : userDay(proposal) ?? priorDate;
             if (amendmentDate) fixedTimeSearch = {intent:"search",dateFrom:amendmentDate,notBefore:amendedTime.clock,notAfter:amendedTime.clock};
             else {
                 yield questions.date;
@@ -567,7 +576,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             }
         }
         if (!fixedTimeSearch && otherOpenings.test(preference)) {
-            const date=proposal?.starts_at_local.slice(0,10) ?? state.lastDate ?? savedAppointment?.starts_at_local.slice(0,10);
+            const date=userDay(proposal) ?? state.lastDate ?? userDay(savedAppointment);
             if (!date) {yield questions.date;return;}
             fixedTimeSearch={intent:"search",dateFrom:date};
         }
@@ -598,7 +607,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             if (visible) {
                 presentation=visible;
                 yield `The current offer is ${slotText(visible)}. ${bookingOfferPrompt}`;
-            } else yield listedChoices.length ? "Available cleanings: " + openingList(listedChoices)
+            } else yield listedChoices.length ? "Available cleanings: " + list(listedChoices)
                 : "I haven't listed any openings yet. What date and time would you like me to check?";
             return;
         }
@@ -606,7 +615,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
         const completedOffer = input.previousCompletedOffer;
         const canConfirm = visible !== null && completedOffer?.proposalId === visible.proposal_id && completedOffer.revision === visible.proposal_revision;
         if (!visible && assent) {
-            if (listedChoices.length) yield "Available cleanings: " + openingList(listedChoices);
+            if (listedChoices.length) yield "Available cleanings: " + list(listedChoices);
             else if (savedAppointment) yield await lookup(state.lastOperation!);
             else yield "I haven't offered a specific appointment yet. What date and time would you like for your cleaning?";
             return;
@@ -632,7 +641,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
         // starts or a policy-first request. Confirmation needs no such enrichment.
         if (!resolvedIntent && (!knownIntent || (input.resolveIntent && fixedTimeSearch?.dateFrom))) {
             const turn = {
-                text:separateSearch ?? text,today:input.today,timezone:defaults.clinic.timezone,proposal:visible && {
+                text:separateSearch ?? text,today:input.today,timezone:zone,proposal:visible && {
                     proposal_id:visible.proposal_id,proposal_revision:visible.proposal_revision,starts_at_local:visible.starts_at_local,
                     ends_at_local:visible.ends_at_local,pair_id:visible.pair_id
                 },choices:separateSearch ? [] : listedChoices.map(({starts_at_local,pair_id})=>({starts_at_local,pair_id})),
@@ -757,7 +766,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             if(!intent.includePolicy) return;
         }
         if (intent.intent === "search" && !intent.option && !comparisonDates && !combined) {
-            const requested = intent.dateFrom ?? (intent.notBefore ? proposal?.starts_at_local.slice(0,10) ?? state.lastDate : undefined);
+            const requested = intent.dateFrom ?? (intent.notBefore ? userDay(proposal) ?? state.lastDate : undefined);
             if (requested && (!intent.dateTo || intent.dateTo === requested)) {
                 const closed = await closedDayReply(requested);
                 if (closed) { yield closed; return; }
@@ -834,7 +843,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
                 return;
             }
             const {calendar} = await rulesForTurn();
-            if (!calendar.local_open_intervals.some(({start,end}) => combined.time.clock >= start && combined.time.clock < end)) {
+            if (clinicTime && !calendar.local_open_intervals.some(({start,end}) => combined.time.clock >= start && combined.time.clock < end)) {
                 yield datedOpeningHoursReply(combined.date);
                 return;
             }
@@ -846,11 +855,11 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             const options = [];
             const unavailable = [];
             for (const day of comparisonDates) {
-                if (day < window.earliest_local_date || day > window.latest_local_date_inclusive) {
+                if (clinicTime && (day < window.earliest_local_date || day > window.latest_local_date_inclusive)) {
                     unavailable.push(labelDate(day) + " is outside your booking window.");
                     continue;
                 }
-                if (!clinicOpenOn(day, calendar)) {
+                if (clinicTime && !clinicOpenOn(day, calendar)) {
                     unavailable.push("The clinic is closed on " + labelDate(day) + ".");
                     continue;
                 }
@@ -862,7 +871,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             }
             state.choices = options.map(({candidate_id,starts_at_local,ends_at_local,pair_id})=>({candidate_id,starts_at_local,ends_at_local,pair_id}));
             if (unavailable.length) yield unavailable.join(" ") + " ";
-            yield options.length ? "Available cleanings: " + openingList(options) : "What other day works for you?";
+            yield options.length ? "Available cleanings: " + list(options) : "What other day works for you?";
             return;
         }
         const requestedStarts=comparisonTimes ?? (resolvedIntent?.dateFrom===intent.dateFrom ? resolvedIntent?.exactStarts : undefined);
@@ -872,7 +881,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             state.dateOptions = undefined;
             state.preferredWeek = undefined;
             state.choices = [];
-            if (day < window.earliest_local_date || day > window.latest_local_date_inclusive) {
+            if (clinicTime && (day < window.earliest_local_date || day > window.latest_local_date_inclusive)) {
                 yield labelDate(day) + " is outside your booking window. What other date works for you?";
                 return;
             }
@@ -892,7 +901,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
                 }
             }
             if (unavailable.length) yield `No opening at ${unavailable.join(" or ")} on ${labelDate(day)}. `;
-            yield state.choices.length ? "Available cleanings: " + openingList(state.choices)
+            yield state.choices.length ? "Available cleanings: " + list(state.choices)
                 : "What other time should I check?";
             return;
         }
@@ -901,7 +910,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             candidateId=state.choices?.[intent.option-1]?.candidate_id;
             if(!candidateId) {yield questions.choice;return;}
         } else {
-            const from = intent.dateFrom ?? (intent.notBefore ? proposal?.starts_at_local.slice(0,10)??state.lastDate : undefined);
+            const from = intent.dateFrom ?? (intent.notBefore ? userDay(proposal)??state.lastDate : undefined);
             if(!from) {yield questions.date;return;}
             const to = intent.dateTo??from;
             state.lastDate=from===to?from:undefined;
@@ -923,7 +932,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
                 // Keep distinct start times first. Each numbered option identifies its actual provider.
                 const options=slots.filter((c,i)=>slots.findIndex(s=>s.starts_at_local===c.starts_at_local)===i).slice(0,3);
                 state.choices=options.map(({candidate_id,starts_at_local,ends_at_local,pair_id})=>({candidate_id,starts_at_local,ends_at_local,pair_id}));
-                yield (alternatives ? "Your requested time is unavailable. Other openings on the same date: " : "Available cleanings: ")+openingList(options);
+                yield (alternatives ? "Your requested time is unavailable. Other openings on the same date: " : "Available cleanings: ")+list(options);
                 return;
             }
             candidateId=slots[0].candidate_id;

@@ -7,17 +7,17 @@
   "clinic": {
     "clinic_id": "demo_clinic_01",
     "display_name": "Demo Dental Clinic",
-    "timezone": "America/Los_Angeles",
+    "timezone": "America/New_York",
     "locale": "en-US"
   },
   "clock": {
-    "fixture_now": "2026-11-30T09:00:00-08:00",
+    "fixture_now": "2026-11-30T09:00:00-05:00",
     "fixture_mode_only": true,
     "normal_runtime": "Use the injected real clock; never silently freeze a reviewer session."
   },
   "rules_id": "dental_booking_rules_v1",
-  "rules_version": "1.0.0",
-  "rules_effective_at": "2026-11-26T00:00:00-08:00",
+  "rules_version": "1.0.1",
+  "rules_effective_at": "2026-11-27T00:00:00-05:00",
   "rules_effective_until_exclusive": null,
   "services": [
     {
@@ -202,14 +202,14 @@
     ]
   },
   "contract_compatibility": {
-    "declaration_id": "compat_dental_rules_1_0_0",
+    "declaration_id": "compat_dental_rules_1_0_1",
     "active_rules_id": "dental_booking_rules_v1",
-    "active_rules_version": "1.0.0",
+    "active_rules_version": "1.0.1",
     "accepted_contract_snapshot_versions": [
       "1.0.0"
     ],
     "change_scope": [
-      "base_rules"
+      "clinic_timezone_change"
     ],
     "same_rules_id_required": true,
     "semver_alone_is_not_authority": true,

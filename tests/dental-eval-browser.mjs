@@ -20,15 +20,16 @@ const systemClock = serve || process.argv.includes("--system-clock");
 const longConversation = process.argv.includes("--long-conversation");
 const checkClinicCalendar = process.argv.includes("--check-clinic-calendar");
 const checkConcurrency = process.argv.includes("--check-concurrency");
+const hostedLoom = process.argv.includes("--check-hosted-loom");
 const hostedReset = process.argv.includes("--check-hosted-reset");
 const localSpeech = localQwen ? process.env.LOOPP_LOCAL_SPEECH_URL : undefined;
 const browserSpeechFile = process.env.LOOPP_VOICE_WAV ? resolve(process.env.LOOPP_VOICE_WAV) : undefined;
 const voiceBookingFiles = process.env.LOOPP_VOICE_BOOKING_FILES;
 const weekdayVoiceCheck = process.argv.includes("--voice-weekday-check");
 if (localQwen && process.argv.includes("--voice")) throw Error("--voice runs the scripted voice regression. Use LOOPP_VOICE_WAV or LOOPP_VOICE_BOOKING_FILES for local speech.");
-if ((browserSpeechFile || voiceBookingFiles) && !localSpeech) throw Error("Set LOOPP_LOCAL_SPEECH_URL for local voice tests.");
+if ((browserSpeechFile || voiceBookingFiles) && !localSpeech && !hostedLoom) throw Error("Set LOOPP_LOCAL_SPEECH_URL for local voice tests.");
 if (weekdayVoiceCheck && (!voiceBookingFiles || !systemClock)) throw Error("--voice-weekday-check requires WAV fixtures and --system-clock.");
-const fixtureOperatorCode = randomUUID();
+const fixtureOperatorCode=randomUUID();
 const previewCode = "offline-preview";
 const workerEntry = join(root, "tests", "dental-eval-worker.ts");
 const assets = join(root, "dist", "client");
@@ -121,8 +122,8 @@ function rememberDiagnostic(data) {
 }
 async function runWorker() {
   await access(join(assets, "widget.js")).catch(() => { throw Error("Run npm run build before the offline browser check."); });
-  console.log("Runtime source/fixture SHA-256:", await fingerprint(["src/","fixtures/dental/",
-    "docs/dental/policies/","wrangler.jsonc","package.json","package-lock.json","scripts/ingest-dental.mjs",
+  console.log("Runtime source/fixture SHA-256:", await fingerprint(["src/","fixtures/dental/","prompts/dental/",
+    "docs/dental/policies/","wrangler.jsonc","COMMIT_ALLOWLIST.json","package.json","package-lock.json","scripts/ingest-dental.mjs",
     "tests/dental-eval-worker.ts","tests/dental-eval-browser.mjs","tests/dental-eval-voice.mjs","tests/dental-eval-local-voice.mjs",
     "tests/helpers/dental-voice-fixture.ts","tests/helpers/local-dental-voice.ts","scripts/voice-lab-local.py"]));
   console.log("Built client SHA-256:", await fingerprint(["dist/client/"]));
@@ -152,7 +153,7 @@ async function runWorker() {
       ...(process.argv.includes("--voice") ? { PREVIEW_CALL_SECONDS:"300" } : {}),
       POLICY_ADMIN_ENABLED: "local-only", SUPPORT_DIAGNOSTICS: "operator", AI_BUDGET_ENFORCEMENT: "on",
       DENTAL_PREVIEW_CLOCK: systemClock ? "system" : "fixture",
-      DEMO_RESET_CODE: fixtureOperatorCode, TEST_ACCESS_KEY: previewCode, SESSION_KEY_ID: "fixture", SESSION_SIGNING_KEY: randomUUID() + randomUUID(),
+      DEMO_RESET_CODE:fixtureOperatorCode, TEST_ACCESS_KEY: previewCode, SESSION_KEY_ID: "fixture", SESSION_SIGNING_KEY: randomUUID() + randomUUID(),
       ...(qwen && bge ? {LOCAL_QWEN_URL:qwen.url, LOCAL_QWEN_KEY:qwen.key, LOCAL_BGE_URL:bge.url, LOCAL_BGE_KEY:bge.key} : {}),
       ...(localSpeech ? {LOCAL_SPEECH_URL:localSpeech} : {}) }
   };
@@ -368,6 +369,147 @@ async function checkLocalVoiceBrowser(origin, audioFile) {
   await until(()=>js(element('button[aria-label="Start voice call"]')+" !== null"),"stopped local call");
   console.log("PASS: Edge used the supplied English WAV as a virtual microphone, saved Parakeet's transcript, and decoded and queued Kokoro's locally generated reply.");
 }
+async function checkLoomBrowser(origin, files, hostedCode) {
+  assert.ok(files && (hostedCode || localQwen && localSpeech), "The Loom rehearsal requires a configured voice route and three WAV files");
+  const wav = Object.fromEntries(await Promise.all(["explain", "correction", "confirm"].map(async name=>
+    [name,(await readFile(join(files,name+".wav"))).toString("base64")])));
+  const {command,js,wire}=await startBrowser();
+  await command("Network.enable");
+  await command("Page.enable");
+  await command("Page.addScriptToEvaluateOnNewDocument",{source:`
+    let microphone, destination;
+    navigator.mediaDevices.getUserMedia = async () => {
+      microphone = new AudioContext();
+      destination = microphone.createMediaStreamDestination();
+      await microphone.resume();
+      return destination.stream;
+    };
+    window.loomFeed = async (encoded) => {
+      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const audio = microphone.createBufferSource();
+      audio.buffer = await microphone.decodeAudioData(bytes.buffer);
+      audio.connect(destination);
+      audio.start();
+    };
+    window.loomPlayback = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    const stop = AudioBufferSourceNode.prototype.stop;
+    const playback = new WeakMap();
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.context !== microphone && this.buffer?.duration) {
+        const delay = Math.max(0, (args[0] ?? 0) - this.context.currentTime) * 1000;
+        const item = { duration: this.buffer.duration, scheduled: performance.now() + delay, ended: false, stoppedAt: null };
+        this.addEventListener("ended", () => { item.ended = true; }, { once: true });
+        playback.set(this,item);
+        window.loomPlayback.push(item);
+      }
+      return start.apply(this,args);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      const item = playback.get(this);
+      if (item) item.stoppedAt = performance.now();
+      return stop.apply(this,args);
+    };
+  `});
+  const element=selector=>"document.querySelector('loopp-support')?.shadowRoot?.querySelector("+JSON.stringify(selector)+")";
+  async function click(selector) {
+    const {x,y}=await js("(() => { const r="+element(selector)+".getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()");
+    const params={x,y,button:"left",clickCount:1};
+    await command("Input.dispatchMouseEvent",{...params,type:"mousePressed"});
+    await command("Input.dispatchMouseEvent",{...params,type:"mouseReleased"});
+  }
+  async function input(selector,text) {
+    await js(element(selector)+".focus()");
+    await command("Input.insertText",{text});
+  }
+  async function finished(from,pattern,label,source="chat") {
+    return until(()=>wire.slice(from).find(event=>event.type==="history"&&
+      event.messages.at(-1)?.role==="assistant"&&event.messages.at(-1)?.source===source&&pattern.test(event.messages.at(-1).content)),label,50000);
+  }
+  async function chat(text,pattern,label) {
+    const from=wire.length;
+    await input("#text",text);
+    await click("#send");
+    return finished(from,pattern,label);
+  }
+  await command("Page.navigate",{url:origin+"/?support=open"});
+  if (hostedCode) {
+    await until(()=>js('document.querySelector("input[type=password]") !== null'),"hosted login gate");
+    assert.equal(await js(`location.origin === ${JSON.stringify(origin)} && fetch("/api/login",{redirect:"error",method:"POST", body:${JSON.stringify(hostedCode)}}).then(r=>r.status)`),200,"hosted login");
+    await command("Page.navigate",{url:origin+"/?calendar"});
+    await until(()=>js("!!"+element(".support-launcher")),"booking launcher");
+    await click(".support-launcher");
+  } else {
+    await until(()=>js(element("#access input")+" && !"+element("#access input")+".disabled"),"Loom login");
+    await input("#access input",previewCode);
+    await click("#access button");
+  }
+  await until(()=>js(element("#call")+" && !"+element("#call")+".disabled"),"Loom voice ready");
+  const first=await chat("How far ahead can I book a cleaning with my membership? Can you also check December 1 at ten a.m.?",
+    /30 calendar days.*L17-L21.*December 1.*10:00 AM.*Would you like me to book/is,"cited policy and morning offer");
+  assert.ok(first.messages.at(-1).content.includes("No appointment is held"));
+  console.log("PASS: combined chat request returned a cited 30-day rule and an unheld 10 AM offer.");
+  await click("#call");
+  await until(()=>js("window.loomPlayback.some(p=>performance.now()-p.scheduled>p.duration*1000)"),"spoken greeting finished",35000);
+  const explanationStart=await js("window.loomPlayback.length");
+  await js("window.loomFeed("+JSON.stringify(wav.explain)+")");
+  await until(()=>js("window.loomPlayback.length>"+explanationStart),"audible explanation began",50000);
+  const reviseStart=wire.length;
+  const correctionPlayback=await js("window.loomPlayback.length");
+  await js("window.loomFeed("+JSON.stringify(wav.correction)+")");
+  const revised=await finished(reviseStart,/offer.*December 1.*2:00 PM.*Would you like me to book/is,"revised 2 PM voice offer","voice");
+  await until(()=>js(`window.loomPlayback.slice(${explanationStart},${correctionPlayback}).some(p=>p.stoppedAt!==null&&p.stoppedAt-p.scheduled<p.duration*1000)`),"old audio stopped before it would have ended");
+  await until(()=>wire.slice(wire.indexOf(revised)+1).some(event=>event.type==="status"&&event.status==="listening"),"server finished the revised offer");
+  await until(()=>js(`(() => {
+    const clips = window.loomPlayback;
+    const interruption = clips.findLastIndex(p => p.stoppedAt !== null);
+    const revisedClips = clips.slice(Math.max(${correctionPlayback}, interruption + 1));
+    return revisedClips.length > 0 && revisedClips.every(p => p.ended);
+  })()`),"revised audio finished",50000).catch(async error=>{
+    console.error("Playback timing: "+JSON.stringify(await js("window.loomPlayback.slice("+explanationStart+")")));
+    throw error;
+  });
+  assert.match(revised.messages.at(-2).content,/check (?:two|2)\s*p[.,]?\s*m\.? instead/i);
+  assert.ok(!wire.some(event=>event.type==="tool_event"&&event.name==="confirm_booking"));
+  console.log("PASS: Edge stopped the playing explanation during the spoken interruption, then played the new offer in the same conversation.");
+  const confirmStart=wire.length;
+  const receiptPlayback=await js("window.loomPlayback.length");
+  await js("window.loomFeed("+JSON.stringify(wav.confirm)+")");
+  const confirmation=await finished(confirmStart,/is booked.*December 1.*2:00 PM.*appointment_/is,"spoken booking confirmation","voice");
+  const reference=confirmation.messages.at(-1).content.match(/appointment_[\w-]+/)?.[0];
+  assert.ok(reference);
+  await until(()=>js(`window.loomPlayback.length>${receiptPlayback}`),"spoken confirmation began",50000);
+  await click('button[aria-label="End call"]');
+  await command("Page.reload");
+  await until(()=>js("!"+element("#call")+"?.disabled && !!"+element("#text")),"chat restored after reload");
+  const saved=await chat("Which appointments do I have?",/booked|saved/i,"saved appointment lookup");
+  assert.ok(saved.messages.at(-1).content.includes(reference)&&saved.messages.at(-1).content.includes("2:00 PM"));
+  if (!hostedCode) {
+    const sure=await chat("Are you sure?",/is booked.*2:00 PM/is,"reassurance readback");
+    assert.ok(sure.messages.at(-1).content.includes(reference));
+    await chat("Do you have any other openings?",/Available cleanings.*December 1/is,"other same-day openings");
+  }
+  const boundary=await chat("Can you guarantee that my membership covers whitening?",/reception|staff|outside|cannot|can't/i,"whitening boundary");
+  const answer=boundary.messages.at(-1).content;
+  assert.doesNotMatch(answer,/is booked|appointment_/i);
+  const tools=wire.filter(event=>event.type==="tool_event"&&event.phase==="completed");
+  for(const name of ["verify_patient_context","retrieve_policy","search_availability","prepare_booking","confirm_booking","get_my_appointments"])
+    assert.ok(tools.some(event=>event.name===name),name);
+  assert.equal(tools.filter(event=>event.name==="confirm_booking").length,1);
+  const calls=(await inspectFixtureTurns(js,wire)).flatMap(turn=>turn.calls??[]);
+  if (hostedCode) {
+    assert.ok(calls.some(call=>call.model==="@cf/baai/bge-small-en-v1.5"&&call.status==="completed"&&!call.simulated));
+    assert.ok(calls.some(call=>call.model==="@cf/deepseek-ai/deepseek-v4.1-flash-1017"&&call.status==="completed"&&!call.simulated));
+  } else {
+    assert.ok(calls.some(call=>call.model==="local:bge-small-en-v1.5"&&call.status==="completed"));
+    assert.ok(calls.some(call=>call.model==="local:qwen3.8-27b"&&call.status==="completed"));
+    assert.ok(!calls.some(call=>call.model.startsWith("@cf/")));
+  }
+  await click('button[aria-controls="conversation-panel"]');
+  await until(()=>js(element("#conversation-panel")+"?.hasAttribute('open')"),"visible conversation activity");
+  console.log("PASS: spoken booking and chat after reload returned the same time and reference.");
+}
+
 async function checkHostedReset(origin, accessCode, operatorCode) {
   const {command,js,wire}=await startBrowser();
   await command("Network.enable");
@@ -383,7 +525,7 @@ async function checkHostedReset(origin, accessCode, operatorCode) {
   await command("Page.navigate",{url:ordinary});
   await until(()=>js('document.querySelector("input[type=password]") !== null'),"hosted login gate");
   assert.equal(await reset("invalid"),403,"anonymous reset");
-  assert.equal(await js(`fetch("/api/login",{method:"POST",body:${JSON.stringify(accessCode)}}).then(r=>r.status)`),200);
+  assert.equal(await js(`location.origin === ${JSON.stringify(origin)} && fetch("/api/login",{redirect:"error",method:"POST",body:${JSON.stringify(accessCode)}}).then(r=>r.status)`),200);
   await command("Page.navigate",{url:ordinary});
   await until(()=>js('document.querySelector(".calendar-header,.upcoming-days") !== null'),"ordinary calendar");
   assert.equal(await js('document.querySelector(".calendar-reset")?.textContent.includes("operator only")'),true,"calendar labels the operator-only action");
@@ -404,15 +546,13 @@ async function checkHostedReset(origin, accessCode, operatorCode) {
   const sessionBefore=await read("/api/session");
   assert.ok(sessionBefore.id);
   assert.equal(await reset("invalid"),403,"ordinary login is insufficient to reset");
-  await clickText("button.calendar-reset","Remove demo bookings (operator only)…").catch(async error=>{
-    console.error(JSON.stringify(await js('({path:location.pathname+location.search, title:document.title, text:document.body.innerText.slice(0,240)})')));
-    throw error;
-  });
+  await clickText("button.calendar-reset","Remove demo bookings (operator only)…");
   assert.equal(await js('!!document.querySelector(".reset-prompt input[type=password]")'),true);
   await clickText(".reset-prompt button","Keep bookings");
   assert.equal((await read("/api/calendar-preview")).bookings.length,4,"cancel is read-only");
   await clickText("button.calendar-reset","Remove demo bookings (operator only)…");
   await js(`(() => {
+    if (location.origin !== ${JSON.stringify(origin)}) throw Error("Unexpected test origin");
     const input = document.querySelector(".reset-prompt input[type=password]");
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,${JSON.stringify(operatorCode)});
     input.dispatchEvent(new Event("input",{bubbles:true}));
@@ -473,6 +613,7 @@ async function checkBrowser(origin) {
     await until(()=>js("!!"+element(".activity-overview")),"conversation activity opens directly");
     assert.equal(await js("!!"+element(".operator-access input")),false);
   }
+
 
   async function type(selector, text) {
     await js(element(selector) + ".focus()");
@@ -555,7 +696,7 @@ async function checkBrowser(origin) {
     return;
   }
   const today = systemClock ? new Intl.DateTimeFormat("en-CA", {
-    timeZone:"America/Los_Angeles", year:"numeric", month:"2-digit", day:"2-digit"
+    timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"
   }).format(new Date()) : "2026-11-30";
   const nextMonday = new Date(today + "T12:00:00Z");
   do nextMonday.setUTCDate(nextMonday.getUTCDate() + 1); while (nextMonday.getUTCDay() !== 1);
@@ -815,16 +956,18 @@ async function checkBrowser(origin) {
   console.log("PASS: scannable booking options, accessible numbered rows and citation navigation fit a narrow screen.");
 }
 try {
-  const origin = hostedReset ? process.env.LOOPP_HOSTED_ORIGIN : await runWorker();
-  if (hostedReset) {
+  const origin = hostedLoom || hostedReset ? process.env.LOOPP_HOSTED_ORIGIN : await runWorker();
+  if (hostedLoom || hostedReset) {
     const allowed = process.env.LOOPP_AUTHORIZED_TEST_ORIGIN;
-    if (!allowed || new URL(origin).protocol !== "https:" || origin !== new URL(allowed).origin)
+    if (!allowed || origin !== allowed || new URL(allowed).protocol !== "https:" || new URL(allowed).origin !== allowed)
       throw new Error("Set the exact authorized HTTPS test origin before running a hosted check.");
     const TEST_ACCESS_KEY = process.env.TEST_ACCESS_KEY;
     assert.ok(TEST_ACCESS_KEY,"Missing hosted preview access code");
-    const operatorCode=process.env.DEMO_RESET_CODE ?? "";
-    assert.match(operatorCode,/^[a-f0-9]{48}$/);
-    await checkHostedReset(origin,TEST_ACCESS_KEY,operatorCode);
+    if (hostedReset) {
+      const operatorCode=process.env.DEMO_RESET_CODE ?? "";
+      assert.match(operatorCode,/^[a-f0-9]{48}$/);
+      await checkHostedReset(origin,TEST_ACCESS_KEY,operatorCode);
+    } else await checkLoomBrowser(origin,voiceBookingFiles,TEST_ACCESS_KEY);
   } else if (serve) {
     console.log((localQwen ? "Local Qwen with a local BGE semantic policy index. " : "Offline fixture with synthetic model and index. ") +
       "Use " + origin + (process.argv.includes("--calendar") ? "/?calendar&support=open" : "/?support=open") + " and code " + previewCode + ".");
@@ -832,6 +975,9 @@ try {
     console.log("Press Ctrl+C to close this isolated preview." +
       (localSpeech ? " Local Parakeet and Kokoro voice is enabled." : ""));
     await new Promise(done => { process.once("SIGINT", done); process.once("SIGTERM", done); });
+  } else if (process.argv.includes("--check-loom")) {
+    await checkLoomBrowser(origin,voiceBookingFiles);
+    await verifySavedEffect();
   } else if (checkConcurrency) {
     await verifyConcurrentConfirmations(origin);
     await verifySavedEffect();

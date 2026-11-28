@@ -1,11 +1,11 @@
 ---
 policy_id: POL-MEMBERSHIP-GENERAL-001
-version: 1.0.0
+version: 1.0.1
 status: current
-effective_from_local_date: 2026-11-26
+effective_from_local_date: 2026-11-27
 clinic_id: demo_clinic_01
 rules_id: dental_booking_rules_v1
-rules_version: 1.0.0
+rules_version: 1.0.1
 audience: general
 source_type: synthetic_assessment_policy
 ---
@@ -24,4 +24,4 @@ A patient who is not enrolled in a care membership uses the general plan. A memb
 
 ## Date calculation
 
-Use the current date in America/Los_Angeles, not the patient's device timezone. For the explicit test clock of November 30, 2026, the general window is December 1 through December 14, 2026, inclusive. This dated example applies only to that clock. Normal sessions recalculate the window from the current clinic-local date.
+Use the current date in America/New_York, not the patient's device timezone. For the explicit test clock of November 30, 2026, the general window is December 1 through December 14, 2026, inclusive. This dated example applies only to that clock. Normal sessions recalculate the window from the current clinic-local date.

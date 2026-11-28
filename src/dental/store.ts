@@ -84,7 +84,7 @@ export class DentalStore {
     const {rules,blocks,verified}=await this.context();
     const options=slots(query,verified,rules,blocks);
     let next=options.next(); // Validates the requested range before any occupancy query.
-    const occupied=await this.occupancy(query.date_from,query.date_to);
+    const occupied=await this.occupancy(query.viewerZone ? addDays(query.date_from,-2) : query.date_from,query.viewerZone ? addDays(query.date_to,2) : query.date_to);
     const candidates:Candidate[]=[];
     while(!next.done && candidates.length<query.limit) {
       const slot=next.value;
