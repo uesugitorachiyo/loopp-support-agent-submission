@@ -43,7 +43,7 @@
     "AI_DAILY_NEURON_LIMIT": "400000",
     "SUPPORT_CONFIG": "{\"brand\":\"Demo Dental Clinic\",\"product\":\"Appointment assistant\",\"language\":\"en\",\"starterQuestions\":[\"Can you find me a routine cleaning next week?\",\"How far ahead can I book a cleaning?\",\"What appointments do I have?\"]}",
     "DENTAL_BOOKING_ENABLED": "true",
-    "DENTAL_TURN_DEBUG": "true",
+    "DENTAL_TURN_DEBUG": "false",
     "DENTAL_ISOLATED_DEMO": "true",
     "DENTAL_VOICE_DIAGNOSTICS": "true",
     "PREVIEW_CALL_SECONDS": "300",

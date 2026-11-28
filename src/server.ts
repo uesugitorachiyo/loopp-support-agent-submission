@@ -21,7 +21,7 @@ import { VOICE_GREETING } from "./voice-greeting";
 // https://github.com/cloudflare/agents/tree/263a5b9e8cd8ff0bb55fe71a6ff8271984633443/examples/voice-agent
 import { Agent, routeAgentRequest, type Connection, type ConnectionContext } from "agents";
 import { withVoice, WorkersAIFluxSTT, WorkersAITTS, type VoiceTurnContext } from "agents/voice";
-import { authenticatedSession, session, sessionPayload, signature } from "./auth";
+import { authenticatedSession, readCredentialBytes, session, sessionPayload, signature } from "./auth";
 import { demoPatient, demoPatientCookie } from "./dental/demo-session";
 import { supportBasePath, supportCookieName, supportRoute } from "./support-base";
 import { DemoWorkflow, workflowText } from "./workflow/store";
@@ -1060,9 +1060,10 @@ export default {
         if (url.pathname === "/api/login" && request.method === "POST") {
             if (request.headers.get("Origin") !== url.origin)
                 return new Response("Forbidden", { status: 403 });
-            if (Number(request.headers.get("Content-Length") ?? 0) > 256)
+            const bytes = await readCredentialBytes(request, 256);
+            if (!bytes)
                 return new Response("Too large", { status: 413 });
-            const supplied = await request.text();
+            const supplied = new TextDecoder().decode(bytes);
             if (supplied.length > 128 || supplied !== env.TEST_ACCESS_KEY)
                 return new Response("Access code was not accepted", { status: 401 });
             const id = crypto.randomUUID();
@@ -1082,8 +1083,11 @@ export default {
         if (url.pathname === "/api/activity-access") {
             const headers = {"Cache-Control":"no-store"};
             if (request.method !== "POST") return new Response(null, {status:405,headers});
-            if (request.headers.get("Origin") !== url.origin || !env.DEMO_RESET_CODE ||
-                Number(request.headers.get("Content-Length")) > 128 || await request.text() !== env.DEMO_RESET_CODE)
+            if (request.headers.get("Origin") !== url.origin || !env.DEMO_RESET_CODE)
+                return new Response(null, {status:403,headers});
+            const bytes = await readCredentialBytes(request, 128);
+            if (!bytes) return new Response(null, {status:413,headers});
+            if (new TextDecoder().decode(bytes) !== env.DEMO_RESET_CODE)
                 return new Response(null, {status:403,headers});
             const expires = Date.now() + 5 * 60_000;
             const proof = await signature("activity:"+id+":"+expires, env.SESSION_SIGNING_KEY);

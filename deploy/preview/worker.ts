@@ -1,6 +1,6 @@
 import app, { MyVoiceAgent as BaseVoiceAgent } from "../../src/server.ts";
 import clinicConfig from "../../fixtures/dental/clinic_config.json" with { type: "json" };
-import { session } from "../../src/auth.ts";
+import { readCredentialBytes, session } from "../../src/auth.ts";
 import { calendarResetMode, privateCalendar, resetDemoPatient } from "../../src/dental/calendar.ts";
 import { people } from "../../src/dental/domain.ts";
 import { demoPatient } from "../../src/dental/demo-session.ts";
@@ -75,9 +75,9 @@ export default {
                 return new Response("Forbidden",{status:403,headers});
             const patient=await currentDemoPatient(request,env);
             if (!patient) return new Response("Forbidden",{status:403,headers});
-            if (Number(request.headers.get("Content-Length"))>128) return new Response("Too large",{status:413,headers});
+            const supplied=await readCredentialBytes(request,128);
+            if (!supplied) return new Response("Too large",{status:413,headers});
             if (mode==="operator") {
-                const supplied=new Uint8Array(await request.arrayBuffer());
                 const expected=new TextEncoder().encode(env.DEMO_RESET_CODE);
                 if (supplied.length!==expected.length || !timingSafeEqual(supplied,expected))
                     return new Response("Forbidden",{status:403,headers});

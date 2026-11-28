@@ -24,3 +24,31 @@ export async function authenticatedSession(request: Request, secret: string, coo
 export async function session(request: Request, secret: string, cookieName?: string) {
   return (await authenticatedSession(request, secret, cookieName))?.id ?? null;
 }
+
+// Credential requests are deliberately small. The header is only an early
+// rejection hint; the stream itself is authoritative.
+export async function readCredentialBytes(request: Request, limit: number): Promise<Uint8Array | null> {
+  const body = request.body;
+  if (Number(request.headers.get("Content-Length")) > limit) {
+    if (body) void body.cancel().catch(() => {});
+    return null;
+  }
+  if (!body) return new Uint8Array();
+  const reader = body.getReader();
+  const bytes = new Uint8Array(limit);
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.subarray(0, length);
+      if (value.byteLength > limit - length) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      bytes.set(value, length);
+      length += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
