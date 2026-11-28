@@ -23,6 +23,7 @@ export type DentalState = {
 };
 type Input = {
     resolvedIntent?: DentalIntent;
+    resolveIntent?: (turn:Parameters<typeof interpretDentalTurn>[1], signal:AbortSignal)=>Promise<DentalIntent>;
     availabilityFirst?: boolean;
     trace?:(stage:string,detail:unknown)=>void;
     ai: Ai; store: DentalStore; eventId: string; text: string; today: string; requestId: string;
@@ -624,12 +625,33 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
         const explanation = /^(?:(?:can|could) you |please )?explain the (?:available )?(.+?) options?(?: before i decide| and how long the cleaning takes)?$/.exec(preference);
         const explainOffer = !!visible && !!explanation &&
             (!!standaloneTime(explanation[1]) || /^(?:[1-9]|1[0-2]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) o'clock$/.test(explanation[1]));
-        const interpreted: DentalIntent = fixedTimeSearch ?? (directConsent ? {intent:"affirm"} : explainOffer ? {intent:"explain"} : savedAppointmentLookup.test(preference) ? {intent:"appointments"} : input.resolvedIntent ?? await boundedRead(s=>interpretDentalTurn(input.ai,{
-            text:separateSearch ?? text,today:input.today,timezone:defaults.clinic.timezone,proposal:visible && {
-                proposal_id:visible.proposal_id,proposal_revision:visible.proposal_revision,starts_at_local:visible.starts_at_local,ends_at_local:visible.ends_at_local,pair_id:visible.pair_id
-            },choices:separateSearch ? [] : (state.choices??[]).map(({starts_at_local,pair_id})=>({starts_at_local,pair_id})),
-            history:input.history
-        },s,input.deepSeek),signal));
+        const knownIntent: DentalIntent | undefined = fixedTimeSearch ?? (directConsent ? {intent:"affirm"} :
+            explainOffer ? {intent:"explain"} : savedAppointmentLookup.test(preference) ? {intent:"appointments"} : undefined);
+        let resolvedIntent = input.resolvedIntent;
+        // A dated search can still need semantic constraints such as alternative
+        // starts or a policy-first request. Confirmation needs no such enrichment.
+        if (!resolvedIntent && (!knownIntent || (input.resolveIntent && fixedTimeSearch?.dateFrom))) {
+            const turn = {
+                text:separateSearch ?? text,today:input.today,timezone:defaults.clinic.timezone,proposal:visible && {
+                    proposal_id:visible.proposal_id,proposal_revision:visible.proposal_revision,starts_at_local:visible.starts_at_local,
+                    ends_at_local:visible.ends_at_local,pair_id:visible.pair_id
+                },choices:separateSearch ? [] : listedChoices.map(({starts_at_local,pair_id})=>({starts_at_local,pair_id})),
+                history:input.history
+            };
+            try {
+                resolvedIntent = await boundedRead(s=>input.resolveIntent ? input.resolveIntent(turn,s) :
+                    interpretDentalTurn(input.ai,turn,s,input.deepSeek),signal);
+            } catch(error) {
+                input.signal.throwIfAborted();
+                input.assertCurrent();
+                if (!visible) throw error;
+                presentation=visible;
+                yield `I couldn't verify that request. The current offer is ${slotText(visible)}. ${bookingOfferPrompt}`;
+                return;
+            }
+        }
+        const interpreted = knownIntent ?? resolvedIntent;
+        if (!interpreted) throw new Error("Missing dental intent");
         guard();
         // A standalone booking-window question is a read-only policy request.
         // Earlier messages or proposal context cannot turn it into another action.
@@ -816,7 +838,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
                 yield datedOpeningHoursReply(combined.date);
                 return;
             }
-        } else if (!retryText && !(input.availabilityFirst && intent.intent==="search" && !input.resolvedIntent?.includePolicy)) {
+        } else if (!retryText && !(input.availabilityFirst && intent.intent==="search" && !resolvedIntent?.includePolicy)) {
             yield `Your ${account.membership.effective_plan.replace("_"," ")} plan allows booking from ${window.earliest_local_date} through ${window.latest_local_date_inclusive}, inclusive. ${cite(planSource)} `;
         }
         if (comparisonDates) {
@@ -843,7 +865,7 @@ export async function* dentalConversation(input: Input): AsyncGenerator<string> 
             yield options.length ? "Available cleanings: " + openingList(options) : "What other day works for you?";
             return;
         }
-        const requestedStarts=comparisonTimes ?? (input.resolvedIntent?.dateFrom===intent.dateFrom ? input.resolvedIntent?.exactStarts : undefined);
+        const requestedStarts=comparisonTimes ?? (resolvedIntent?.dateFrom===intent.dateFrom ? resolvedIntent?.exactStarts : undefined);
         if (requestedStarts && intent.dateFrom) {
             const day = intent.dateFrom;
             state.lastDate = day;

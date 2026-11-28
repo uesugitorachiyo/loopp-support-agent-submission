@@ -1055,6 +1055,26 @@ test("exact consent to the last completed offer confirms once without either Qwe
         assert.deepEqual(stale.writes, []);
     }
 });
+test("a planner outage keeps ambiguous input read-only and never plans bound consent",async()=>{
+    let calls=0;
+    const offline=async()=>{calls++;throw new DOMException("Planner offline","TimeoutError");};
+    const ambiguous=fixture("Booking.",[]);
+    ambiguous.input.previousCompletedOffer=completedOffer;
+    ambiguous.input.resolveIntent=offline;
+    assert.match((await consume(ambiguous.input)).join(""),/current offer.*2:00 PM.*Would you like me to book it/s);
+    assert.equal(calls,1);assert.deepEqual(ambiguous.writes,[]);
+    assert.equal(ambiguous.saved.proposal.proposal_id,completedOffer.proposalId);
+    assert.equal(ambiguous.saved.proposal.proposal_revision,completedOffer.revision);
+
+    for (const previous of [undefined,{...completedOffer,revision:completedOffer.revision-1},completedOffer]) {
+        const confirmation=fixture("Yes, book it",[]);
+        confirmation.input.previousCompletedOffer=previous;
+        confirmation.input.resolveIntent=offline;
+        await consume(confirmation.input);
+        assert.equal(calls,1);
+        assert.equal(confirmation.writes.length,previous===completedOffer?1:0);
+    }
+});
 test("ambiguous verification re-presents the same slot; the next clear confirmation saves it only once",async()=>{
     const nine={...proposal,starts_at_local:"2026-12-02T09:00:00-08:00",ends_at_local:"2026-12-02T10:00:00-08:00"};
     let current=nine, writes=0, lastOperation;

@@ -34,7 +34,8 @@ function fixtureEmbedding(text: string) {
   const length = Math.hypot(...vector) || 1;
   return vector.map(value => value / length);
 }
-function simulatedAI(): Ai {
+type PlannerProbe = { blocked:boolean; calls:number };
+function simulatedAI(probe?:PlannerProbe): Ai {
   return {
     async run(model: string, input: { text?: string[]; messages?: { role: string; content: string }[] }) {
       if (model.includes("/bge-")) return { data: (input.text || []).map(fixtureEmbedding) };
@@ -42,6 +43,10 @@ function simulatedAI(): Ai {
       const message = input.messages?.find(item => item.role === "user");
       if (!message) throw Error("Missing test planner prompt");
       const event = JSON.parse(message.content);
+      if (probe && !event.final_user_event_id && event.task !== "verify_dental_policy") {
+        probe.calls++;
+        if (probe.blocked) throw new DOMException("Fixture planner is offline", "TimeoutError");
+      }
       const text = (event.text ?? "").trim().toLowerCase().replace(/[.!?]+$/, "");
       const option = /^option ([1-3])$/.exec(text);
       let answer: object;
@@ -77,7 +82,8 @@ function simulatedAI(): Ai {
         };
       } else if (event.text === "Can I book a routine cleaning on December 1 at 2 pm?") {
         answer = { intent: "search", dateFrom: "2026-12-01", dateTo: "2026-12-01", notBefore: "14:00", notAfter: "14:00" };
-      } else if (event.text === "Yes, book that appointment.") {
+      } else if (event.text === "Yes, book that appointment." || text.startsWith("yes, book the earlier offer")) {
+        // Even a planner that calls a stale reference assent must not commit it.
         answer = { intent: "affirm" };
       } else if (event.text === "Explain the current option before I decide.") {
         answer = { intent: "explain" };
@@ -176,9 +182,9 @@ function localQwenAI(endpoint: string, key: string | undefined, bgeEndpoint?: st
   } as unknown as Ai;
 }
 
-function offlineBindings(env: BaseEnv) {
+function offlineBindings(env: BaseEnv, probe?:PlannerProbe) {
   if (!env.POLICY_DB) throw Error("Isolated test database required");
-  return { ...env, AI: env.LOCAL_QWEN_URL ? localQwenAI(env.LOCAL_QWEN_URL, env.LOCAL_QWEN_KEY, env.LOCAL_BGE_URL, env.LOCAL_BGE_KEY) : simulatedAI(),
+  return { ...env, AI: env.LOCAL_QWEN_URL ? localQwenAI(env.LOCAL_QWEN_URL, env.LOCAL_QWEN_KEY, env.LOCAL_BGE_URL, env.LOCAL_BGE_KEY) : simulatedAI(probe),
     POLICY_INDEX: simulatedIndex(env.POLICY_DB) };
 }
 export class MyVoiceAgent extends ProductionAgent {
@@ -190,7 +196,8 @@ export class MyVoiceAgent extends ProductionAgent {
   private fixtureVoice=new DentalVoiceFixture();
   protected speechProvider(connection:Connection) { return this.localSpeech ?? this.fixtureVoice.provider(connection); }
   constructor(ctx: DurableObjectState, env: BaseEnv) {
-    super(ctx, offlineBindings(env));
+    const probe:PlannerProbe={blocked:false,calls:0};
+    super(ctx, offlineBindings(env,probe));
     this.localQwen = !!env.LOCAL_QWEN_URL;
     this.concurrencyPreview = env.DENTAL_CONCURRENCY_PREVIEW === "true";
     this.localBge = !!env.LOCAL_BGE_URL;
@@ -207,6 +214,11 @@ export class MyVoiceAgent extends ProductionAgent {
         if(input?.type==="dental_fixture_voice") {
           const state=connection.state as {dentalPatientId?:string;expiresAt?:number;sessionKeyId?:string}|null;
           if(!state?.dentalPatientId || state.sessionKeyId!==env.SESSION_KEY_ID || (state.expiresAt??0)<=Date.now() || !env.POLICY_DB) return;
+          if(input.action==="disable_planner" || input.action==="planner_status") {
+            if(input.action==="disable_planner") probe.blocked=true;
+            connection.send(JSON.stringify({type:"dental_fixture_planner",...probe}));
+            return;
+          }
           return this.fixtureVoice.handle(connection,input,env.POLICY_DB,state.dentalPatientId);
         }
       }

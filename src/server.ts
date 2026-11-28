@@ -939,20 +939,19 @@ export class MyVoiceAgent extends VoiceAgent<Env> {
             const events:ToolEvent[]=[];
             const prior=this.ledger.context;
             const history = this.ledger.dentalMessages(active.id);
-            const proposal = await store.currentProposal();
             const fastVoice=this.recordingVoiceTiming && this.ledger.receipt(active.id)?.source==="voice";
-            const stages:Parameters<typeof recordingInference>[0]=[];
-            const resolvedIntent = await interpretDentalTurn(this.modelBinding(active.id), {
-                text:transcript,today:day,timezone:defaults.clinic.timezone,
-                proposal:proposal?.presented ? {proposal_id:proposal.proposal_id,proposal_revision:proposal.proposal_revision,
-                    starts_at_local:proposal.starts_at_local,ends_at_local:proposal.ends_at_local,pair_id:proposal.pair_id} : null,
-                choices:(prior.dental?.choices ?? []).map(({starts_at_local,pair_id})=>({starts_at_local,pair_id})),
-                conversationMarkdown:this.ledger.dentalTranscript()
-            },context.signal,this.dentalUsesDeepSeek,fastVoice?recordingInference(stages):undefined);
-            if(fastVoice)this.debugStep(active.id,"recording inference stages",stages);
-            this.debugStep(active.id,"parsed model intent",resolvedIntent);
-            assertCurrent();
-            return dentalConversation({ai:this.modelBinding(active.id),store,eventId,text:transcript,today:day,requestId:active.id,history,resolvedIntent,availabilityFirst:fastVoice,
+            return dentalConversation({ai:this.modelBinding(active.id),store,eventId,text:transcript,today:day,requestId:active.id,history,availabilityFirst:fastVoice,
+                resolveIntent:async (turn,signal)=>{
+                    assertCurrent();
+                    const stages:Parameters<typeof recordingInference>[0]=[];
+                    const intent=await interpretDentalTurn(this.modelBinding(active.id), {
+                        ...turn,conversationMarkdown:this.ledger.dentalTranscript()
+                    },signal,this.dentalUsesDeepSeek,fastVoice?recordingInference(stages):undefined);
+                    if(fastVoice)this.debugStep(active.id,"recording inference stages",stages);
+                    this.debugStep(active.id,"parsed model intent",intent);
+                    assertCurrent();
+                    return intent;
+                },
                 trace:(stage,detail)=>this.debugStep(active.id,stage,detail),
                 previousCompletedReply:this.ledger.latestCompletedReply(),
                 previousCompletedOffer:this.ledger.previousCompletedDentalOffer(active.id),
