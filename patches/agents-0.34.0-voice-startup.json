@@ -1,0 +1,73 @@
+{
+  "package": "agents",
+  "version": "0.34.0",
+  "target": "dist/voice/client.js",
+  "originalSha256": "e2d82e7e893673b98a78b9fab769f86ec8faae9959e971dd68886fd7575af8d2",
+  "patchedSha256": "f6fd9a667d9b1d57327538f339f09cc9f4f50b5c92271a7c0356899a34df2375",
+  "edits": [
+    {
+      "before": "else await _assertClassBrand(_VoiceClient_brand, this, _startMic).call(this);",
+      "after": "else await _assertClassBrand(_VoiceClient_brand, this, _startMic).call(this, callGeneration);"
+    },
+    {
+      "before": "async function _startMic() {",
+      "after": "async function _startMic(callGeneration) {\n\t// Loopp compatibility patch: agents 0.34.0 stale microphone startup guards."
+    },
+    {
+      "before": "\t\t_classPrivateFieldSet2(_stream, this, stream);\n\t\tconst ctx = await _assertClassBrand(_VoiceClient_brand, this, _getAudioContext).call(this);",
+      "after": "\t\tconst stale = () => {\n\t\t\tif (_assertClassBrand(_VoiceClient_brand, this, _isCurrentCallStartup).call(this, callGeneration)) return false;\n\t\t\tstream.getTracks().forEach((track) => track.stop());\n\t\t\tif (_classPrivateFieldGet2(_stream, this) === stream) _classPrivateFieldSet2(_stream, this, null);\n\t\t\t_assertClassBrand(_VoiceClient_brand, this, _abortStaleCallStartup).call(this, callGeneration);\n\t\t\treturn true;\n\t\t};\n\t\tif (stale()) return;\n\t\t_classPrivateFieldSet2(_stream, this, stream);\n\t\tconst ctx = await _assertClassBrand(_VoiceClient_brand, this, _getAudioContext).call(this);\n\t\tif (stale()) return;"
+    },
+    {
+      "before": "\t\t\tawait ctx.audioWorklet.addModule(workletUrl);\n\t\t\tURL.revokeObjectURL(workletUrl);\n\t\t\t_classPrivateFieldSet2(_workletRegistered, this, true);",
+      "after": "\t\t\ttry { await ctx.audioWorklet.addModule(workletUrl); }\n\t\t\tfinally { URL.revokeObjectURL(workletUrl); }\n\t\t\tif (stale()) return;\n\t\t\t_classPrivateFieldSet2(_workletRegistered, this, true);"
+    },
+    {
+      "before": "\t} catch (err) {\n\t\t_classPrivateFieldGet2(_diagnostics, this).emit(\"microphone.error\",",
+      "after": "\t} catch (err) {\n\t\tif (_assertClassBrand(_VoiceClient_brand, this, _abortStaleCallStartup).call(this, callGeneration)) return;\n\t\t_classPrivateFieldGet2(_diagnostics, this).emit(\"microphone.error\","
+    },
+    {
+      "before": "\t\tworkletNode.port.onmessage = (event) => {\n\t\t\tif (event.data.type === \"audio\"",
+      "after": "\t\tworkletNode.port.onmessage = (event) => {\n\t\t\tif (!_assertClassBrand(_VoiceClient_brand, this, _isCurrentCallStartup).call(this, callGeneration) || _classPrivateFieldGet2(_stream, this) !== stream || _classPrivateFieldGet2(_workletNode, this) !== workletNode) return;\n\t\t\tif (event.data.type === \"audio\""
+    },
+    {
+      "before": "\t\t\tif (_classPrivateFieldGet2(_inCall, this)) {\n\t\t\t\t_classPrivateFieldSet2(_serverCallAcknowledged, this, false);\n\t\t\t\ttransport.sendJSON({ type: \"start_call\" });\n\t\t\t}\n\t\t};\n\t\ttransport.onclose = (info) => {",
+      "after": "\t\t};\n\t\ttransport.onclose = (info) => {"
+    },
+    {
+      "before": "\t\t_classPrivateFieldGet2(_transport, this).sendJSON(startMsg);\n",
+      "after": "\t\tlet localReady = false;\n"
+    },
+    {
+      "before": "\t\t\t\tif (_classPrivateFieldGet2(_transport, this)?.connected && !_classPrivateFieldGet2(_isMuted, this)) _classPrivateFieldGet2(_transport, this).sendBinary(pcm);",
+      "after": "\t\t\t\tif (localReady && _assertClassBrand(_VoiceClient_brand, this, _isCurrentCallStartup).call(this, callGeneration) && _classPrivateFieldGet2(_transport, this)?.connected && !_classPrivateFieldGet2(_isMuted, this)) _classPrivateFieldGet2(_transport, this).sendBinary(pcm);"
+    },
+    {
+      "before": "\t\tif (!_assertClassBrand(_VoiceClient_brand, this, _abortStaleCallStartup).call(this, callGeneration)) _classPrivateFieldGet2(_diagnostics, this).emit(\"call.local_ready\");",
+      "after": "\t\tif (_assertClassBrand(_VoiceClient_brand, this, _abortStaleCallStartup).call(this, callGeneration)) return;\n\t\tif (!_classPrivateFieldGet2(_transport, this)?.connected) throw Error(\"Voice connection closed during microphone setup.\");\n\t\tlocalReady = true;\n\t\t_classPrivateFieldGet2(_transport, this).sendJSON(startMsg);\n\t\t_classPrivateFieldGet2(_diagnostics, this).emit(\"call.local_ready\");"
+    },
+    {
+      "before": "\t\tconsole.error(\"[VoiceClient] Mic error:\", err);\n\t\t_classPrivateFieldSet2(_error, this, \"Microphone access denied. Please allow microphone access and try again.\");\n\t\t_assertClassBrand(_VoiceClient_brand, this, _emit).call(this, \"error\", _classPrivateFieldGet2(_error, this));\n\t}\n}\nfunction _stopMic()",
+      "after": "\t\tthrow err;\n\t}\n}\nfunction _stopMic()"
+    },
+    {
+      "before": "transport.onmessage = (data) => {",
+      "after": "transport.onmessage = (data) => {\n            const measurementId = typeof data === \"string\" ? undefined : _classPrivateFieldGet2(_options2, this).playbackRequestId?.();"
+    },
+    {
+      "before": "(_playbackQueue, this).push(data);",
+      "after": "(_playbackQueue, this).push({audio:data, measurementId});"
+    },
+    {
+      "before": "(_playbackQueue, this).push(buffer);",
+      "after": "(_playbackQueue, this).push({audio:buffer, measurementId});"
+    },
+    {
+      "before": "async function _playAudio(audioData, generation) {",
+      "after": "async function _playAudio({audio:audioData, measurementId}, generation) {"
+    },
+    {
+      "before": "source.start(startAt);",
+      "after": "source.start(startAt);\n        if (!measurementId) return;\n        const timestamp = ctx.getOutputTimestamp?.();\n        const renderAt = timestamp?.performanceTime > 0 ? timestamp.performanceTime + (startAt - timestamp.contextTime)*1000 : performance.now() + (startAt - ctx.currentTime)*1000;\n        setTimeout(() => {\n          if (generation === _classPrivateFieldGet2(_playbackGeneration, this) && ctx.state === \"running\")\n            _assertClassBrand(_VoiceClient_brand, this, _emit).call(this, \"custommessage\", {type:\"local_audio_render\", at:renderAt,requestId:measurementId});\n        }, Math.max(0,renderAt-performance.now()));"
+    }
+  ]
+}

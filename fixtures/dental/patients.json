@@ -1,0 +1,515 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_kind": "synthetic_patient_accounts",
+  "application_execution_status": "NOT_RUN",
+  "disclosure": "All labels and records are invented. No real names, contact details, dates of birth, diagnoses or credentials are included.",
+  "clock_ref": "clinic_config.json#/clock/fixture_now",
+  "patients": [
+    {
+      "patient_id": "pat_demo_member_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Member One",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_member_01"
+    },
+    {
+      "patient_id": "pat_demo_general_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo General One",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_general_01"
+    },
+    {
+      "patient_id": "pat_demo_expired_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Expired Member",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_expired_01"
+    },
+    {
+      "patient_id": "pat_demo_ineligible_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Eligibility Pending",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": false,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_ineligible_01"
+    },
+    {
+      "patient_id": "pat_demo_contract_missing_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Missing Contract",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_contract_missing_01"
+    },
+    {
+      "patient_id": "pat_demo_contract_conflict_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Conflicting Contract",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_contract_conflict_01"
+    },
+    {
+      "patient_id": "pat_demo_expiring_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Soon Expiring Member",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_demo_expiring_01"
+    },
+    {
+      "patient_id": "pat_seed_01",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Schedule Patient 01",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_seed_01"
+    },
+    {
+      "patient_id": "pat_seed_02",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Schedule Patient 02",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_seed_02"
+    },
+    {
+      "patient_id": "pat_seed_03",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Schedule Patient 03",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_seed_03"
+    },
+    {
+      "patient_id": "pat_seed_04",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Schedule Patient 04",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_seed_04"
+    },
+    {
+      "patient_id": "pat_seed_05",
+      "clinic_id": "demo_clinic_01",
+      "display_name": "Demo Schedule Patient 05",
+      "synthetic": true,
+      "registration_status": "existing",
+      "adult_registration": true,
+      "eligible_for_routine_cleaning": true,
+      "eligibility_source": "Synthetic clinic preapproval flag",
+      "membership_id": "membership_seed_05"
+    }
+  ],
+  "memberships": [
+    {
+      "membership_id": "membership_demo_member_01",
+      "patient_id": "pat_demo_member_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "active",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "contract_id": "contract_demo_member_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_demo_general_01",
+      "patient_id": "pat_demo_general_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_demo_general_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_demo_expired_01",
+      "patient_id": "pat_demo_expired_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "expired",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2026-11-29T23:59:59-08:00",
+      "contract_id": "contract_demo_expired_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_demo_ineligible_01",
+      "patient_id": "pat_demo_ineligible_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "active",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "contract_id": "contract_demo_ineligible_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_demo_contract_missing_01",
+      "patient_id": "pat_demo_contract_missing_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "active",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "contract_id": "contract_demo_contract_missing_01",
+      "fixture_integrity": "missing"
+    },
+    {
+      "membership_id": "membership_demo_contract_conflict_01",
+      "patient_id": "pat_demo_contract_conflict_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "active",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "contract_id": "contract_demo_contract_conflict_01",
+      "fixture_integrity": "conflict"
+    },
+    {
+      "membership_id": "membership_demo_expiring_01",
+      "patient_id": "pat_demo_expiring_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "care_member",
+      "declared_status": "active",
+      "valid_from": "2026-01-01T00:00:00-08:00",
+      "valid_until_exclusive": "2026-11-30T09:05:00-08:00",
+      "contract_id": "contract_demo_expiring_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_seed_01",
+      "patient_id": "pat_seed_01",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_seed_01",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_seed_02",
+      "patient_id": "pat_seed_02",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_seed_02",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_seed_03",
+      "patient_id": "pat_seed_03",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_seed_03",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_seed_04",
+      "patient_id": "pat_seed_04",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_seed_04",
+      "fixture_integrity": "valid"
+    },
+    {
+      "membership_id": "membership_seed_05",
+      "patient_id": "pat_seed_05",
+      "clinic_id": "demo_clinic_01",
+      "declared_tier": "general",
+      "declared_status": "not_enrolled",
+      "valid_from": null,
+      "valid_until_exclusive": null,
+      "contract_id": "contract_seed_05",
+      "fixture_integrity": "valid"
+    }
+  ],
+  "contracts": [
+    {
+      "contract_id": "contract_demo_member_01",
+      "patient_id": "pat_demo_member_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "care_member",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": "2026-01-01T00:00:00-08:00",
+      "membership_valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_demo_general_01",
+      "patient_id": "pat_demo_general_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_demo_expired_01",
+      "patient_id": "pat_demo_expired_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "care_member",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": "2026-01-01T00:00:00-08:00",
+      "membership_valid_until_exclusive": "2026-11-29T23:59:59-08:00",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_demo_ineligible_01",
+      "patient_id": "pat_demo_ineligible_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "care_member",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": "2026-01-01T00:00:00-08:00",
+      "membership_valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_demo_contract_conflict_01",
+      "patient_id": "pat_demo_contract_conflict_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": "2026-01-01T00:00:00-08:00",
+      "membership_valid_until_exclusive": "2027-12-31T23:59:59-08:00",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_demo_expiring_01",
+      "patient_id": "pat_demo_expiring_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "care_member",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": "2026-01-01T00:00:00-08:00",
+      "membership_valid_until_exclusive": "2026-11-30T09:05:00-08:00",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_seed_01",
+      "patient_id": "pat_seed_01",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_seed_02",
+      "patient_id": "pat_seed_02",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_seed_03",
+      "patient_id": "pat_seed_03",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_seed_04",
+      "patient_id": "pat_seed_04",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    },
+    {
+      "contract_id": "contract_seed_05",
+      "patient_id": "pat_seed_05",
+      "clinic_id": "demo_clinic_01",
+      "contract_version": "1.0.0",
+      "plan_id": "general",
+      "agreement_state": "accepted",
+      "agreement_accepted_at": "2026-11-26T10:00:00-08:00",
+      "membership_valid_from": null,
+      "membership_valid_until_exclusive": null,
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "policy_ids": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-PRIVACY-001"
+      ],
+      "rules_reference_role": "accepted_agreement_snapshot",
+      "applies_current_compatible_scheduling_rules": true
+    }
+  ],
+  "demo_actor_selection": {
+    "default_patient_id": "pat_demo_member_01",
+    "mode": "Explicit synthetic reviewer session only; this is not production identity proof.",
+    "session_patient_id_is_server_bound": true,
+    "unauthenticated_variant": "Use no authenticated session; do not add a fake patient_id argument to bypass authentication."
+  },
+  "expected_integrity_exceptions": [
+    {
+      "patient_id": "pat_demo_contract_missing_01",
+      "kind": "missing_contract_record",
+      "expected": "CONTRACT_STATE_UNRESOLVED"
+    },
+    {
+      "patient_id": "pat_demo_contract_conflict_01",
+      "kind": "membership_tier_conflicts_with_contract_plan",
+      "expected": "CONTRACT_STATE_UNRESOLVED"
+    }
+  ]
+}

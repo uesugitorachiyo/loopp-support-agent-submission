@@ -1,0 +1,26 @@
+.loopp-support-root #observability.measurement-overview h3{margin:0;font-size:17px;letter-spacing:-.02em}
+.loopp-support-root .measurement-context{color:var(--ls-muted);margin:3px 0 12px}
+.loopp-support-root #observability .measurement-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:13px 18px;margin:12px 0}
+.loopp-support-root .measurement-stats>div{min-width:0;border-top:1px solid var(--ls-border);padding-top:8px}
+.loopp-support-root #observability .measurement-stats dt{font-size:12px;font-weight:500}
+.loopp-support-root #observability .measurement-stats dd{font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.loopp-support-root #observability .measurement-stats .measurement-note,.loopp-support-root .measurement-note{font-size:11px;font-weight:400;line-height:1.5;letter-spacing:normal;color:var(--ls-muted)}
+.loopp-support-root .measurement-services{font-size:12px;line-height:1.5;margin:14px 0 4px}
+.loopp-support-root .measurement-services strong{display:block}
+.loopp-support-root .measurement-drill{border-top:1px solid var(--ls-border);padding-top:10px}
+.loopp-support-root .measurement-drill>summary{font-weight:600;cursor:pointer;padding:3px 0}
+.loopp-support-root .measurement-drill>label{margin-top:12px}
+.loopp-support-root .measurement-turn h4{margin:12px 0 4px;font-size:12px}
+.loopp-support-root .measurement-trace section{margin:8px 0}
+.loopp-support-root .measurement-trace p{white-space:pre-wrap;margin:3px 0 8px}
+.loopp-support-root #observability .call-diagnostics dl{display:block}
+.loopp-support-root .call-diagnostics dl>div{display:grid;grid-template-columns: minmax(74px,.7fr) minmax(0,1.3fr);gap:8px;margin:6px 0}
+@media(max-width:500px){
+ .loopp-support-root #observability .measurement-stats{grid-template-columns:1fr;gap:0}
+ .loopp-support-root #observability .measurement-stats>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding:6px 0}
+ .loopp-support-root #observability .measurement-stats dd{text-align:right;font-size:18px}
+ .loopp-support-root #observability .measurement-stats .measurement-note{grid-column:1/-1;text-align:left;font-size:11px}
+}
+
+.loopp-support-root .measurement-actions{padding-left:17px;margin:6px 0 12px}
+.loopp-support-root .measurement-actions small{color:var(--ls-muted);display:block}

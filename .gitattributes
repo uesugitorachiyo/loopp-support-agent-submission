@@ -1,0 +1,13 @@
+* text=auto
+.githooks/* text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Preserve byte-verifiable handoff fixtures on checkout.
+fixtures/dental/*.json text eol=lf
+docs/dental/*.json text eol=lf
+docs/dental/*.csv -text
+COMMIT_ALLOWLIST.json text eol=lf
+.env.dental.example text eol=lf
+.gitignore.additions text eol=lf

@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_kind": "synthetic_domain_configuration",
+  "application_execution_status": "NOT_RUN",
+  "disclosure": "Fictional clinic and synthetic people. These settings are design assumptions for an assessment, not clinical guidance or industry norms.",
+  "authority": "Authoritative source of domain constants. Narrative documents must agree with this file. Business-rule changes require a rules version and matching policy update.",
+  "clinic": {
+    "clinic_id": "demo_clinic_01",
+    "display_name": "Demo Dental Clinic",
+    "timezone": "America/Los_Angeles",
+    "locale": "en-US"
+  },
+  "clock": {
+    "fixture_now": "2026-11-30T09:00:00-08:00",
+    "fixture_mode_only": true,
+    "normal_runtime": "Use the injected real clock; never silently freeze a reviewer session."
+  },
+  "rules_id": "dental_booking_rules_v1",
+  "rules_version": "1.0.0",
+  "rules_effective_at": "2026-11-26T00:00:00-08:00",
+  "rules_effective_until_exclusive": null,
+  "services": [
+    {
+      "service_id": "routine_cleaning",
+      "display_name": "Routine adult cleaning",
+      "occupancy_minutes": 60,
+      "includes_turnover": true,
+      "required_eligibility_flag": "eligible_for_routine_cleaning",
+      "eligibility_decided_by": "Clinic fixture, never the language model",
+      "includes_exam_or_diagnosis": false
+    }
+  ],
+  "calendar": {
+    "open_iso_weekdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "local_open_intervals": [
+      {
+        "start": "09:00",
+        "end": "12:00"
+      },
+      {
+        "start": "13:00",
+        "end": "17:00"
+      }
+    ],
+    "configured_closures": [],
+    "start_grid_minutes": 30,
+    "occupancy_interval": "[start,end)",
+    "must_fit_one_contiguous_open_interval": true,
+    "earliest_booking_local_day_offset": 1,
+    "holiday_policy": "Only explicitly configured closures apply; do not infer real-world holidays for this fictional clinic.",
+    "configured_closure_format": "YYYY-MM-DD",
+    "configured_closure_scope": "whole_clinic_local_calendar_day"
+  },
+  "plans": {
+    "general": {
+      "horizon_local_calendar_days": 14,
+      "latest_date_inclusive": true,
+      "policy_id": "POL-MEMBERSHIP-GENERAL-001"
+    },
+    "care_member": {
+      "horizon_local_calendar_days": 30,
+      "latest_date_inclusive": true,
+      "requires_active_consistent_membership_contract": true,
+      "policy_id": "POL-MEMBERSHIP-CARE-001"
+    }
+  },
+  "membership": {
+    "active_interval": "[valid_from,valid_until)",
+    "evaluate_at": [
+      "verify",
+      "search",
+      "prepare",
+      "commit"
+    ],
+    "expired_effective_plan": "general",
+    "not_enrolled_effective_plan": "general",
+    "missing_or_contradictory_records": "escalate_without_booking",
+    "appointment_date_need_not_precede_membership_expiry": true,
+    "is_insurance": false,
+    "establishes_patient_identity": false,
+    "establishes_clinical_eligibility": false
+  },
+  "resource_pairs": [
+    {
+      "pair_id": "pair_a",
+      "hygienist_id": "hygienist_a",
+      "hygienist_label": "Demo Hygienist A",
+      "chair_id": "chair_a",
+      "chair_label": "Demo Chair A",
+      "enabled": true
+    },
+    {
+      "pair_id": "pair_b",
+      "hygienist_id": "hygienist_b",
+      "hygienist_label": "Demo Hygienist B",
+      "chair_id": "chair_b",
+      "chair_label": "Demo Chair B",
+      "enabled": true
+    },
+    {
+      "pair_id": "pair_c",
+      "hygienist_id": "hygienist_c",
+      "hygienist_label": "Demo Hygienist C",
+      "chair_id": "chair_c",
+      "chair_label": "Demo Chair C",
+      "enabled": true
+    }
+  ],
+  "capacity": {
+    "maximum_concurrent_appointments": 3,
+    "requires_available_hygienist_and_chair": true,
+    "pair_assignments_fixed_for_current_rules": true,
+    "patient_must_not_overlap": true,
+    "resource_must_not_overlap": true
+  },
+  "search": {
+    "maximum_result_count": 6,
+    "sort_order": [
+      "starts_at_utc",
+      "pair_id"
+    ],
+    "availability_is_non_binding_snapshot": true,
+    "partial_window_requests": "Reject requests extending outside the allowed booking window; return the permitted dates and let the agent adapt the query."
+  },
+  "proposal": {
+    "creates_hold": false,
+    "revision_on_material_amendment": true,
+    "one_current_proposal_per_conversation": true,
+    "stored_binding_fields": [
+      "patient_id",
+      "clinic_id",
+      "service_id",
+      "starts_at_utc",
+      "ends_at_utc",
+      "timezone",
+      "pair_id",
+      "hygienist_id",
+      "chair_id",
+      "rules_id",
+      "rules_version",
+      "effective_plan",
+      "policy_evidence_id",
+      "proposal_revision"
+    ],
+    "confirmation_required": true,
+    "confirmation_source": "Authenticated latest final user event with matching current proposal revision; never a model boolean.",
+    "voice_interim_can_authorize": false,
+    "new_speech_suspends_uncommitted_confirmation": true,
+    "post_commit_correction_is_not_cancellation": true
+  },
+  "commit": {
+    "atomic_recheck_and_write": true,
+    "occupancy_cell_minutes": 30,
+    "locked_resource_types": [
+      "patient",
+      "hygienist",
+      "chair"
+    ],
+    "idempotency_scope": [
+      "clinic_id",
+      "authenticated_patient_id",
+      "operation_kind",
+      "idempotency_key"
+    ],
+    "same_key_different_payload": "IDEMPOTENCY_CONFLICT",
+    "unknown_outcome_next_action": "get_operation_status",
+    "success_requires_persisted_appointment_id": true
+  },
+  "evidence_gate": {
+    "mode": "secondary_evidence_verification",
+    "requires_actual_vector_retrieval": true,
+    "raw_similarity_is_not_probability": true,
+    "requires_current_applicable_policy_version": true,
+    "low_confidence_outcome": "Clarify if the user can resolve the gap; otherwise create a persisted human escalation ticket."
+  },
+  "scope": {
+    "included": [
+      "Existing registered adult patients",
+      "Preapproved routine-cleaning service",
+      "New appointment creation",
+      "Pre-confirmation corrections",
+      "Own appointment readback",
+      "Policy explanations and bounded human escalation"
+    ],
+    "excluded": [
+      "New-patient intake",
+      "Family or proxy booking",
+      "Diagnosis or clinical triage",
+      "Insurance determinations",
+      "Payments or refunds",
+      "Post-confirmation rescheduling or cancellation",
+      "Waitlists",
+      "Slot holds",
+      "Multiple services",
+      "Dynamic clinician-chair assignment"
+    ]
+  },
+  "contract_compatibility": {
+    "declaration_id": "compat_dental_rules_1_0_0",
+    "active_rules_id": "dental_booking_rules_v1",
+    "active_rules_version": "1.0.0",
+    "accepted_contract_snapshot_versions": [
+      "1.0.0"
+    ],
+    "change_scope": [
+      "base_rules"
+    ],
+    "same_rules_id_required": true,
+    "semver_alone_is_not_authority": true,
+    "incompatible_outcome": "CONTRACT_STATE_UNRESOLVED"
+  }
+}

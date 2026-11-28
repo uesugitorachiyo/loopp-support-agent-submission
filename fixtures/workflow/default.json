@@ -1,0 +1,137 @@
+{
+  "account": {
+    "tier": "standard",
+    "contractStatus": "active",
+    "ruleSet": "sample-support"
+  },
+  "policy": {
+    "id": "billing",
+    "title": "Billing policy",
+    "version": "2.1",
+    "effectiveFrom": "2026-11-24",
+    "effectiveTo": null,
+    "body": "# Billing policy\n\nFictional demonstration policy. No real customer terms.\n\n## Duplicate charge review\n\nOnly verified duplicate charges on owned orders can be considered. The structured conditions below determine automated eligibility. Refunds use the original transaction currency.\n"
+  },
+  "rule": {
+    "schema": "support-refund/v1",
+    "ruleSet": "sample-support",
+    "reportWindowDays": 30,
+    "eligibleTiers": [
+      "standard",
+      "premium"
+    ],
+    "eligibleStatuses": [
+      "active"
+    ],
+    "currencies": [
+      {
+        "code": "USD",
+        "minorUnit": 2
+      },
+      {
+        "code": "EUR",
+        "minorUnit": 2
+      }
+    ]
+  },
+  "cases": [
+    {
+      "caseId": "LP-1042",
+      "orderReference": "ORD-2042",
+      "originalCharge": "original-2042",
+      "duplicateCharge": "duplicate-2042",
+      "amount": 4900,
+      "currency": "USD",
+      "chargeAgeDays": 10,
+      "verified": 1,
+      "duplicateVerified": 1,
+      "revision": 1
+    },
+    {
+      "caseId": "LP-1043",
+      "orderReference": "ORD-2043",
+      "originalCharge": "original-2043",
+      "duplicateCharge": "disputed-2043",
+      "amount": 2500,
+      "currency": "EUR",
+      "chargeAgeDays": 10,
+      "verified": 1,
+      "duplicateVerified": 0,
+      "revision": 1
+    },
+    {
+      "caseId": "LP-1044",
+      "orderReference": "ORD-2044",
+      "originalCharge": "original-2044",
+      "duplicateCharge": "duplicate-2044",
+      "amount": 1800,
+      "currency": "USD",
+      "chargeAgeDays": 10,
+      "verified": 0,
+      "duplicateVerified": 1,
+      "revision": 1
+    },
+    {
+      "caseId": "LP-1045",
+      "orderReference": "ORD-2045",
+      "originalCharge": "original-2045",
+      "duplicateCharge": "duplicate-2045",
+      "amount": 3900,
+      "currency": "USD",
+      "chargeAgeDays": 50,
+      "verified": 1,
+      "duplicateVerified": 1,
+      "revision": 1
+    }
+  ],
+  "additionalPolicies": [
+    {
+      "id": "subscription",
+      "title": "Subscription policy",
+      "version": "1.0",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-11-01",
+      "body": "# Subscription policy\n\nFictional demonstration policy. No real customer terms.\n\n## Cancellation\n\nCancellation stops the next renewal. Paid access continues until the end of the current billing period.\n\n## Annual trial refunds\n\nAnnual subscriptions purchased during a trial may receive a refund within 7 calendar days of purchase.\n\n## Data export\n\nAccount data export remains available for 30 days after cancellation.\n\n## Reserved section\n"
+    },
+    {
+      "id": "subscription",
+      "title": "Subscription policy",
+      "version": "2.0",
+      "effectiveFrom": "2026-11-01",
+      "effectiveTo": null,
+      "body": "# Subscription policy\n\nFictional demonstration policy. No real customer terms.\n\n## Cancellation\n\nCancellation stops the next renewal. Paid access continues until the end of the current billing period.\n\n## Annual trial refunds\n\nAnnual subscriptions purchased during a trial may receive a refund within 14 calendar days of purchase.\n\n## Data export\n\nAccount data export remains available for 60 days after cancellation.\n\n## Reserved section\n"
+    },
+    {
+      "id": "delivery",
+      "title": "Delivery policy",
+      "version": "1.0",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-11-01",
+      "body": "# Delivery policy\n\nFictional demonstration policy. No real customer terms.\n\n## Physical returns\n\nUnused physical items in unopened packaging may be returned within 14 calendar days of delivery.\n\n## Digital downloads\n\nDigital download purchases are not refundable once download access has been used.\n\n## Damaged items\n\nWhen an item arrives damaged, report it within 48 hours of delivery and include a photo of the damage.\n\n## Reserved section\n"
+    },
+    {
+      "id": "delivery",
+      "title": "Delivery policy",
+      "version": "2.0",
+      "effectiveFrom": "2026-11-01",
+      "effectiveTo": null,
+      "body": "# Delivery policy\n\nFictional demonstration policy. No real customer terms.\n\n## Physical returns\n\nUnused physical items in unopened packaging may be returned within 30 calendar days of delivery.\n\n## Digital downloads\n\nDigital download purchases are not refundable once download access has been used.\n\n## Damaged items\n\nWhen an item arrives damaged, report it within 72 hours of delivery and include a photo of the damage.\n\n## Reserved section\n"
+    },
+    {
+      "id": "support",
+      "title": "Support policy",
+      "version": "1.0",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-11-01",
+      "body": "# Support policy\n\nFictional demonstration policy. No real customer terms.\n\n## Support hours\n\nLive support operates on weekdays from 09:00 to 17:00 UTC.\n\n## Human escalation\n\nUnresolved support cases are escalated to a human within two business day.\n\n## Store credit\n\nStore credit can be used on future purchases. Store credit cannot be exchanged for cash.\n\n## Reserved section\n"
+    },
+    {
+      "id": "support",
+      "title": "Support policy",
+      "version": "2.0",
+      "effectiveFrom": "2026-11-01",
+      "effectiveTo": null,
+      "body": "# Support policy\n\nFictional demonstration policy. No real customer terms.\n\n## Support hours\n\nLive support operates on weekdays from 08:00 to 18:00 UTC.\n\n## Human escalation\n\nUnresolved support cases are escalated to a human within one business day.\n\n## Store credit\n\nStore credit can be used on future purchases. Store credit cannot be exchanged for cash.\n\n## Reserved section\n"
+    }
+  ]
+}

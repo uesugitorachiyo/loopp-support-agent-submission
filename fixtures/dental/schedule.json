@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_kind": "synthetic_resource_schedule",
+  "application_execution_status": "NOT_RUN",
+  "clinic_id": "demo_clinic_01",
+  "timezone": "America/Los_Angeles",
+  "clock_ref": "clinic_config.json#/clock/fixture_now",
+  "base_availability": "Every enabled hygienist and chair inherits the clinic open intervals, except resource_blocks and confirmed appointments below. This is a fixture convention, not a staffing assumption for production.",
+  "resource_blocks": [
+    {
+      "block_id": "block_hygienist_b_20261202_am",
+      "resource_type": "hygienist",
+      "resource_id": "hygienist_b",
+      "starts_at": "2026-12-02T09:00:00-08:00",
+      "ends_at": "2026-12-02T12:00:00-08:00",
+      "reason_label": "Synthetic staff unavailability"
+    },
+    {
+      "block_id": "block_chair_c_20261203_pm",
+      "resource_type": "chair",
+      "resource_id": "chair_c",
+      "starts_at": "2026-12-03T13:00:00-08:00",
+      "ends_at": "2026-12-03T17:00:00-08:00",
+      "reason_label": "Synthetic chair unavailability"
+    }
+  ],
+  "confirmed_appointments": [
+    {
+      "appointment_id": "appt_seed_01",
+      "patient_id": "pat_seed_01",
+      "clinic_id": "demo_clinic_01",
+      "service_id": "routine_cleaning",
+      "pair_id": "pair_a",
+      "hygienist_id": "hygienist_a",
+      "chair_id": "chair_a",
+      "starts_at": "2026-12-01T09:00:00-08:00",
+      "ends_at": "2026-12-01T10:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "status": "confirmed",
+      "source": "Synthetic seed, not created by the application",
+      "operation_id": "op_seed_01"
+    },
+    {
+      "appointment_id": "appt_seed_02",
+      "patient_id": "pat_seed_02",
+      "clinic_id": "demo_clinic_01",
+      "service_id": "routine_cleaning",
+      "pair_id": "pair_b",
+      "hygienist_id": "hygienist_b",
+      "chair_id": "chair_b",
+      "starts_at": "2026-12-01T09:00:00-08:00",
+      "ends_at": "2026-12-01T10:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "status": "confirmed",
+      "source": "Synthetic seed, not created by the application",
+      "operation_id": "op_seed_02"
+    },
+    {
+      "appointment_id": "appt_seed_03",
+      "patient_id": "pat_seed_03",
+      "clinic_id": "demo_clinic_01",
+      "service_id": "routine_cleaning",
+      "pair_id": "pair_c",
+      "hygienist_id": "hygienist_c",
+      "chair_id": "chair_c",
+      "starts_at": "2026-12-01T09:00:00-08:00",
+      "ends_at": "2026-12-01T10:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "status": "confirmed",
+      "source": "Synthetic seed, not created by the application",
+      "operation_id": "op_seed_03"
+    },
+    {
+      "appointment_id": "appt_seed_04",
+      "patient_id": "pat_seed_04",
+      "clinic_id": "demo_clinic_01",
+      "service_id": "routine_cleaning",
+      "pair_id": "pair_a",
+      "hygienist_id": "hygienist_a",
+      "chair_id": "chair_a",
+      "starts_at": "2026-12-01T10:00:00-08:00",
+      "ends_at": "2026-12-01T11:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "status": "confirmed",
+      "source": "Synthetic seed, not created by the application",
+      "operation_id": "op_seed_04"
+    },
+    {
+      "appointment_id": "appt_seed_05",
+      "patient_id": "pat_seed_05",
+      "clinic_id": "demo_clinic_01",
+      "service_id": "routine_cleaning",
+      "pair_id": "pair_b",
+      "hygienist_id": "hygienist_b",
+      "chair_id": "chair_b",
+      "starts_at": "2026-12-01T10:00:00-08:00",
+      "ends_at": "2026-12-01T11:00:00-08:00",
+      "timezone": "America/Los_Angeles",
+      "status": "confirmed",
+      "source": "Synthetic seed, not created by the application",
+      "operation_id": "op_seed_05"
+    }
+  ],
+  "seed_occupancy_derivation": {
+    "cell_minutes_from_config": true,
+    "resources_per_appointment": [
+      "patient",
+      "hygienist",
+      "chair"
+    ],
+    "materialize_each_cell_start_utc": true,
+    "expected_seed_appointment_count": 5,
+    "expected_seed_occupancy_row_count": 30,
+    "explanation": "Five 60-minute appointments; two 30-minute cells per appointment; three independently locked resources per cell."
+  },
+  "named_snapshots": [
+    {
+      "snapshot_id": "all_busy_tuesday_0900",
+      "starts_at": "2026-12-01T09:00:00-08:00",
+      "expected_available_pairs": []
+    },
+    {
+      "snapshot_id": "one_free_tuesday_1000",
+      "starts_at": "2026-12-01T10:00:00-08:00",
+      "expected_available_pairs": [
+        "pair_c"
+      ]
+    },
+    {
+      "snapshot_id": "rehearsal_tuesday_1400",
+      "starts_at": "2026-12-01T14:00:00-08:00",
+      "expected_available_pairs": [
+        "pair_a",
+        "pair_b",
+        "pair_c"
+      ]
+    },
+    {
+      "snapshot_id": "rehearsal_tuesday_1530",
+      "starts_at": "2026-12-01T15:30:00-08:00",
+      "expected_available_pairs": [
+        "pair_a",
+        "pair_b",
+        "pair_c"
+      ]
+    }
+  ]
+}

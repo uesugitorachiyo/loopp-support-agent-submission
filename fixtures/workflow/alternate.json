@@ -1,0 +1,48 @@
+{
+  "account": {
+    "tier": "enterprise",
+    "contractStatus": "current",
+    "ruleSet": "nebula-dock"
+  },
+  "policy": {
+    "id": "nebula-terms",
+    "title": "NebulaDock service terms",
+    "version": "7",
+    "effectiveFrom": "2026-11-01",
+    "effectiveTo": null,
+    "body": "# NebulaDock\n\nFictional isolated evaluation policy.\n\n## Repeated payment review\n\nFor a payment collected twice, apply the authoritative structured criteria below. Every other case requires human review.\n"
+  },
+  "rule": {
+    "schema": "support-refund/v1",
+    "ruleSet": "nebula-dock",
+    "reportWindowDays": 30,
+    "eligibleTiers": [
+      "enterprise"
+    ],
+    "eligibleStatuses": [
+      "current",
+      "renewing"
+    ],
+    "currencies": [
+      {
+        "code": "JPY",
+        "minorUnit": 0
+      }
+    ]
+  },
+  "cases": [
+    {
+      "caseId": "TKT_876543",
+      "orderReference": "INV_A730",
+      "originalCharge": "payment-alpha",
+      "duplicateCharge": "payment-beta",
+      "amount": 12500,
+      "currency": "JPY",
+      "chargeAgeDays": 40,
+      "verified": 1,
+      "duplicateVerified": 1,
+      "revision": 1
+    }
+  ],
+  "additionalPolicies": []
+}

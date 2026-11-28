@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "loopp-dental-local",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-11-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MyVoiceAgent",
+        "class_name": "MyVoiceAgent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "MyVoiceAgent"
+      ]
+    }
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/agents/*"
+    ]
+  },
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "AI_DAILY_NEURON_LIMIT": "400000",
+    "SUPPORT_CONFIG": "{\"brand\":\"Demo Dental Clinic\",\"product\":\"Appointment assistant\",\"language\":\"en\",\"starterQuestions\":[\"Can you find me a routine cleaning next week?\",\"How far ahead can I book a cleaning?\",\"What appointments do I have?\"]}",
+    "DENTAL_BOOKING_ENABLED": "true",
+    "POLICY_ADMIN_ENABLED": "local-only"
+  },
+  "d1_databases": [
+    {
+      "binding": "POLICY_DB",
+      "database_name": "loopp-dental-local",
+      "database_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ]
+}

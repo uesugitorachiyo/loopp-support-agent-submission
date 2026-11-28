@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopp Voice Test</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#142019;font:16px/1.5 system-ui}
+  main{max-width:740px;margin:8vh auto;padding:0 1.25rem 3rem}h1{line-height:1.15;font-size:2.3rem}
+  fieldset,section{border:1px solid #ccd5c9;border-radius:12px;background:white;padding:1rem 1.2rem;margin:1rem 0}
+  label,button,select,input{font:inherit}label{display:block;margin:.4rem 0}button{cursor:pointer;padding:.45rem .75rem}
+  button:disabled{cursor:default}audio{width:100%;margin:.5rem 0}p{margin:.4rem 0 1rem}
+  :focus-visible{outline:3px solid #237652;outline-offset:3px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;margin:0}dd{margin:0;white-space:pre-wrap}
+</style>
+<main>
+  <h1>Loopp voice test</h1>
+  <fieldset>
+    <legend>Voice route</legend>
+    <label><input type="radio" name="mode" value="local" checked> Local · Parakeet, Qwen, Kokoro</label>
+    <label><input type="radio" name="mode" value="cloud"> Cloudflare · Whisper Turbo, Qwen, Aura</label>
+    <p id="route-note"></p>
+    <form id="login" hidden>
+      <label>Preview access code <input id="access" type="password" autocomplete="off" required></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </fieldset>
+  <section aria-label="Test input">
+    <button id="record">Record</button>
+    <label>Or choose an audio file <input type="file" id="file" accept="audio/*,.webm"></label>
+    <p id="sample">Record or select up to 20 seconds. You can reuse it after switching routes.</p>
+    <button id="run" disabled>Run voice test</button>
+  </section>
+  <section aria-label="Results">
+    <p id="status" role="status" aria-live="polite">Ready</p>
+    <dl><dt>Transcript</dt><dd id="transcript">—</dd><dt>Reply</dt><dd id="reply">—</dd><dt>Timing</dt><dd id="timing">—</dd></dl>
+    <audio id="audio" controls hidden></audio>
+  </section>
+</main>
+<script type="module" src="/scripts/voice-lab-browser.js"></script>
+</html>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "billing",
+    "title": "Billing policy",
+    "version": "1.0",
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": "2026-11-01",
+    "body": "# Billing policy\n\nFictional demonstration policy. No real customer terms.\n\n## Duplicate charges\n\nReport a duplicate charge within 14 calendar days of the charge date.\n\n## Refund timing\n\nApproved duplicate-charge refunds reach the original payment method within 10 business days.\n\n## Verification\n\nA refund review requires the order reference and account verification. Never send a full card number.\n\n## Currency\n\nRefunds use the original transaction currency. Supported currencies are USD and EUR.\n\n## Reserved section\n"
+  },
+  {
+    "id": "billing",
+    "title": "Billing policy",
+    "version": "2.0",
+    "effectiveFrom": "2026-11-01",
+    "effectiveTo": "2027-01-01",
+    "body": "# Billing policy\n\nFictional demonstration policy. No real customer terms.\n\n## Duplicate charges\n\nReport a duplicate charge within 30 calendar days of the charge date.\n\n## Refund timing\n\nApproved duplicate-charge refunds reach the original payment method within 5 business days.\n\n## Verification\n\nA refund review requires the order reference and account verification. Never send a full card number.\n\n## Currency\n\nRefunds use the original transaction currency. Supported currencies are USD and EUR.\n\n## Reserved section\n"
+  },
+  {
+    "id": "subscription",
+    "title": "Subscription policy",
+    "version": "1.0",
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": "2026-11-01",
+    "body": "# Subscription policy\n\nFictional demonstration policy. No real customer terms.\n\n## Cancellation\n\nCancellation stops the next renewal. Paid access continues until the end of the current billing period.\n\n## Annual trial refunds\n\nAnnual subscriptions purchased during a trial may receive a refund within 7 calendar days of purchase.\n\n## Data export\n\nAccount data export remains available for 30 days after cancellation.\n\n## Reserved section\n"
+  },
+  {
+    "id": "subscription",
+    "title": "Subscription policy",
+    "version": "2.0",
+    "effectiveFrom": "2026-11-01",
+    "effectiveTo": null,
+    "body": "# Subscription policy\n\nFictional demonstration policy. No real customer terms.\n\n## Cancellation\n\nCancellation stops the next renewal. Paid access continues until the end of the current billing period.\n\n## Annual trial refunds\n\nAnnual subscriptions purchased during a trial may receive a refund within 14 calendar days of purchase.\n\n## Data export\n\nAccount data export remains available for 60 days after cancellation.\n\n## Reserved section\n"
+  },
+  {
+    "id": "delivery",
+    "title": "Delivery policy",
+    "version": "1.0",
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": "2026-11-01",
+    "body": "# Delivery policy\n\nFictional demonstration policy. No real customer terms.\n\n## Physical returns\n\nUnused physical items in unopened packaging may be returned within 14 calendar days of delivery.\n\n## Digital downloads\n\nDigital download purchases are not refundable once download access has been used.\n\n## Damaged items\n\nWhen an item arrives damaged, report it within 48 hours of delivery and include a photo of the damage.\n\n## Reserved section\n"
+  },
+  {
+    "id": "delivery",
+    "title": "Delivery policy",
+    "version": "2.0",
+    "effectiveFrom": "2026-11-01",
+    "effectiveTo": null,
+    "body": "# Delivery policy\n\nFictional demonstration policy. No real customer terms.\n\n## Physical returns\n\nUnused physical items in unopened packaging may be returned within 30 calendar days of delivery.\n\n## Digital downloads\n\nDigital download purchases are not refundable once download access has been used.\n\n## Damaged items\n\nWhen an item arrives damaged, report it within 72 hours of delivery and include a photo of the damage.\n\n## Reserved section\n"
+  },
+  {
+    "id": "support",
+    "title": "Support policy",
+    "version": "1.0",
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": "2026-11-01",
+    "body": "# Support policy\n\nFictional demonstration policy. No real customer terms.\n\n## Support hours\n\nLive support operates on weekdays from 09:00 to 17:00 UTC.\n\n## Human escalation\n\nUnresolved support cases are escalated to a human within two business day.\n\n## Store credit\n\nStore credit can be used on future purchases. Store credit cannot be exchanged for cash.\n\n## Reserved section\n"
+  },
+  {
+    "id": "support",
+    "title": "Support policy",
+    "version": "2.0",
+    "effectiveFrom": "2026-11-01",
+    "effectiveTo": null,
+    "body": "# Support policy\n\nFictional demonstration policy. No real customer terms.\n\n## Support hours\n\nLive support operates on weekdays from 08:00 to 18:00 UTC.\n\n## Human escalation\n\nUnresolved support cases are escalated to a human within one business day.\n\n## Store credit\n\nStore credit can be used on future purchases. Store credit cannot be exchanged for cash.\n\n## Reserved section\n"
+  },
+  {
+    "id": "billing",
+    "title": "Billing policy",
+    "version": "3.0",
+    "effectiveFrom": "2027-01-01",
+    "effectiveTo": null,
+    "body": "# Billing policy\n\nFictional demonstration policy. No real customer terms.\n\n## Duplicate charges\n\nReport a duplicate charge within 45 calendar days of the charge date.\n\n## Refund timing\n\nApproved duplicate-charge refunds reach the original payment method within 5 business days.\n\n## Verification\n\nA refund review requires the order reference and account verification. Never send a full card number.\n\n## Currency\n\nRefunds use the original transaction currency. Supported currencies are USD and EUR.\n\n## Reserved section\n"
+  }
+]

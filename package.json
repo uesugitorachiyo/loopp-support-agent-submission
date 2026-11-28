@@ -1,0 +1,33 @@
+{
+  "name": "loopp-support-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "postinstall": "node scripts/patch-voice-client.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/work-sans": "5.3.0",
+    "agents": "0.34.0",
+    "ai": "7.0.181",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "workers-ai-provider": "4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.70.1",
+    "@cloudflare/workers-types": "5.20261124.2",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.1",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.1.6",
+    "wrangler": "4.168.0",
+    "ws": "8.21.0"
+  }
+}

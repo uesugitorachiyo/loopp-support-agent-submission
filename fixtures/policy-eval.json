@@ -1,0 +1,102 @@
+{
+  "frozenBeforeCloudComparisonAt": "2026-11-24T21:36:29.126Z",
+  "threshold": 11,
+  "cases": [
+    {
+      "id": "P01",
+      "query": "How far back can I dispute an extra card debit?",
+      "documentId": "billing",
+      "heading": "Duplicate charges",
+      "expectedText": "30 calendar days",
+      "version": "2.0"
+    },
+    {
+      "id": "P02",
+      "query": "How many business days until an approved duplicate-payment reimbursement arrives?",
+      "documentId": "billing",
+      "heading": "Refund timing",
+      "expectedText": "5 business days",
+      "version": "2.0"
+    },
+    {
+      "id": "P03",
+      "query": "Must I provide my full card number for a refund review?",
+      "documentId": "billing",
+      "heading": "Verification",
+      "expectedText": "Never send a full card number",
+      "version": "2.0"
+    },
+    {
+      "id": "P04",
+      "query": "Which currencies can an original-payment refund use?",
+      "documentId": "billing",
+      "heading": "Currency",
+      "expectedText": "USD and EUR",
+      "version": "2.0"
+    },
+    {
+      "id": "P05",
+      "query": "If I cancel today, does my paid access end immediately?",
+      "documentId": "subscription",
+      "heading": "Cancellation",
+      "expectedText": "end of the current billing period",
+      "version": "2.0"
+    },
+    {
+      "id": "P06",
+      "query": "I bought a yearly plan during the trial. Is there a refund window?",
+      "documentId": "subscription",
+      "heading": "Annual trial refunds",
+      "expectedText": "14 calendar days",
+      "version": "2.0"
+    },
+    {
+      "id": "P07",
+      "query": "Will my downloadable files still be there after I close my account?",
+      "documentId": "subscription",
+      "heading": "Data export",
+      "expectedText": "60 days",
+      "version": "2.0"
+    },
+    {
+      "id": "P08",
+      "query": "How many days do I have to return an unopened physical item?",
+      "documentId": "delivery",
+      "heading": "Physical returns",
+      "expectedText": "30 calendar days",
+      "version": "2.0"
+    },
+    {
+      "id": "P09",
+      "query": "Can I send back a digital product once I have downloaded it?",
+      "documentId": "delivery",
+      "heading": "Digital downloads",
+      "expectedText": "not refundable",
+      "version": "2.0"
+    },
+    {
+      "id": "P10",
+      "query": "The parcel arrived smashed. How soon must I tell you?",
+      "documentId": "delivery",
+      "heading": "Damaged items",
+      "expectedText": "72 hours",
+      "version": "2.0"
+    },
+    {
+      "id": "P11",
+      "query": "When can I talk to support staff, and which timezone do you use?",
+      "documentId": "support",
+      "heading": "Support hours",
+      "expectedText": "08:00 to 18:00 UTC",
+      "version": "2.0"
+    },
+    {
+      "id": "P12",
+      "query": "How quickly does an unresolved case reach a human reviewer?",
+      "documentId": "support",
+      "heading": "Human escalation",
+      "expectedText": "one business day",
+      "version": "2.0"
+    }
+  ]
+}

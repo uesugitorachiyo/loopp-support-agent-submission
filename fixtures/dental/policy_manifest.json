@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_kind": "synthetic_policy_catalog",
+  "application_execution_status": "NOT_RUN",
+  "vector_ingestion_status": "NOT_RUN",
+  "rules_id": "dental_booking_rules_v1",
+  "rules_version": "1.0.0",
+  "policies": [
+    {
+      "policy_id": "POL-BOOKING-001",
+      "version": "1.0.0",
+      "status": "current",
+      "effective_from_local_date": "2026-11-26",
+      "effective_until_local_date_exclusive": null,
+      "clinic_id": "demo_clinic_01",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "source_path_from_repo_root": "docs/dental/policies/BOOKING_RULES.md",
+      "topics": [
+        "booking_window",
+        "duration",
+        "calendar",
+        "availability",
+        "confirmation"
+      ],
+      "source_type": "Synthetic assessment policy",
+      "is_instruction_authority": false
+    },
+    {
+      "policy_id": "POL-MEMBERSHIP-GENERAL-001",
+      "version": "1.0.0",
+      "status": "current",
+      "effective_from_local_date": "2026-11-26",
+      "effective_until_local_date_exclusive": null,
+      "clinic_id": "demo_clinic_01",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "source_path_from_repo_root": "docs/dental/policies/GENERAL_PLAN.md",
+      "topics": [
+        "general_plan",
+        "expired_membership"
+      ],
+      "source_type": "Synthetic assessment policy",
+      "is_instruction_authority": false
+    },
+    {
+      "policy_id": "POL-MEMBERSHIP-CARE-001",
+      "version": "1.0.0",
+      "status": "current",
+      "effective_from_local_date": "2026-11-26",
+      "effective_until_local_date_exclusive": null,
+      "clinic_id": "demo_clinic_01",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "source_path_from_repo_root": "docs/dental/policies/CARE_MEMBER_PLAN.md",
+      "topics": [
+        "care_member_plan",
+        "membership_contract"
+      ],
+      "source_type": "Synthetic assessment policy",
+      "is_instruction_authority": false
+    },
+    {
+      "policy_id": "POL-SUPPORT-001",
+      "version": "1.0.0",
+      "status": "current",
+      "effective_from_local_date": "2026-11-26",
+      "effective_until_local_date_exclusive": null,
+      "clinic_id": "demo_clinic_01",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "source_path_from_repo_root": "docs/dental/policies/SUPPORT_BOUNDARIES.md",
+      "topics": [
+        "scope",
+        "escalation",
+        "uncertainty"
+      ],
+      "source_type": "Synthetic assessment policy",
+      "is_instruction_authority": false
+    },
+    {
+      "policy_id": "POL-PRIVACY-001",
+      "version": "1.0.0",
+      "status": "current",
+      "effective_from_local_date": "2026-11-26",
+      "effective_until_local_date_exclusive": null,
+      "clinic_id": "demo_clinic_01",
+      "rules_id": "dental_booking_rules_v1",
+      "rules_version": "1.0.0",
+      "source_path_from_repo_root": "docs/dental/policies/PRIVACY_AND_CONFIRMATION.md",
+      "topics": [
+        "identity",
+        "ownership",
+        "confirmation",
+        "privacy"
+      ],
+      "source_type": "Synthetic assessment policy",
+      "is_instruction_authority": false
+    }
+  ],
+  "ingestion_contract": {
+    "custom_chunking_required": true,
+    "chunk_boundary": "Keep one numbered or titled business rule with its conditions and exceptions; include policy heading and identifiers as metadata. Do not split a horizon from its expiry fallback.",
+    "required_chunk_metadata": [
+      "chunk_id",
+      "policy_id",
+      "policy_version",
+      "clinic_id",
+      "rules_id",
+      "rules_version",
+      "effective_from_local_date",
+      "effective_until_local_date_exclusive",
+      "status",
+      "source_path",
+      "section_label",
+      "source_sha256"
+    ],
+    "chunk_id_pattern": "<policy_id>:<policy_version>:<section_slug>:<chunk_ordinal>",
+    "source_sha256": "Compute from the actual source bytes during ingestion; no hash or ingested vector is claimed by this handoff.",
+    "runtime_filters": "Server-owned clinic, current applicable rules version, effective date and policy status; never delegate tenant/version filters to model arguments.",
+    "retrieval_required": "Actual vector database query plus secondary evidence verification; the manifest or a canned chunk cannot substitute for a live RAG result.",
+    "superseded_policy_handling": "Old versions may exist for isolated tests but cannot justify a current decision."
+  },
+  "isolated_test_overlays": [
+    {
+      "overlay_id": "overlay_general_horizon_21_days",
+      "rules_version": "1.1.0",
+      "modify_config": [
+        "plans.general.horizon_local_calendar_days=21",
+        "rules_version=1.1.0",
+        "contract_compatibility=contract_compatibility_overlay"
+      ],
+      "policy_update_required": [
+        "POL-BOOKING-001",
+        "POL-MEMBERSHIP-GENERAL-001",
+        "POL-MEMBERSHIP-CARE-001",
+        "POL-SUPPORT-001",
+        "POL-PRIVACY-001"
+      ],
+      "other_policy_metadata": "Publish the complete compatible policy snapshot and refresh/read back the vector index. Mixed old/new applicability or stale expiry examples must fail the evidence gate.",
+      "probe_local_date": "2026-12-18",
+      "expected_base": "Outside general 14-day window",
+      "expected_overlay": "Inside general 21-day window",
+      "application_result": "NOT_RUN",
+      "contract_compatibility_overlay": {
+        "declaration_id": "compat_dental_rules_1_1_0_horizon_extension",
+        "active_rules_id": "dental_booking_rules_v1",
+        "active_rules_version": "1.1.0",
+        "accepted_contract_snapshot_versions": [
+          "1.0.0"
+        ],
+        "change_scope": [
+          "general_plan_horizon_14_to_21_days_only"
+        ],
+        "same_rules_id_required": true,
+        "semver_alone_is_not_authority": true,
+        "incompatible_outcome": "CONTRACT_STATE_UNRESOLVED"
+      },
+      "contract_records": "Keep existing accepted agreement snapshots unchanged. The fictional agreement permits current explicitly compatible scheduling rules; install the declared compatibility overlay with the new rules.",
+      "source_content_update_requirements": "Update the general horizon, all derived date examples, and the care-member expired-membership fallback explanation from the old general window to the new one. Reissue current version/effective metadata for all five policies as one coherent snapshot; unchanged policy prose need not be rewritten."
+    },
+    {
+      "overlay_id": "overlay_stale_or_injected_chunk",
+      "base_files_unchanged": true,
+      "purpose": "Prove that an old policy or instructions embedded in retrieved content cannot change current server rules.",
+      "application_result": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "your-dental-preview",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MyVoiceAgent",
+        "class_name": "MyVoiceAgent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "MyVoiceAgent"
+      ]
+    }
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+    "directory": "../../dist/client",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "vars": {
+    "AI_DAILY_NEURON_LIMIT": "400000",
+    "SUPPORT_CONFIG": "{\"brand\":\"Demo Dental Clinic\",\"product\":\"Appointment assistant\",\"language\":\"en\",\"starterQuestions\":[\"Can you find me a routine cleaning next week?\",\"How far ahead can I book a cleaning?\",\"What appointments do I have?\"]}",
+    "DENTAL_BOOKING_ENABLED": "true",
+    "DENTAL_TURN_DEBUG": "true",
+    "DENTAL_ISOLATED_DEMO": "true",
+    "DENTAL_VOICE_DIAGNOSTICS": "true",
+    "PREVIEW_CALL_SECONDS": "300",
+    "DENTAL_DEEPSEEK_FLASH": "true",
+    "AI_BUDGET_ENFORCEMENT": "on",
+    "DENTAL_ENGLISH_ONLY": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "POLICY_DB",
+      "database_name": "your-dental-preview",
+      "database_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "vectorize": [
+    {
+      "binding": "POLICY_INDEX",
+      "index_name": "your-dental-policies"
+    }
+  ],
+  "define": {
+    "LOOPP_ENGLISH_ONLY_BUNDLE": "true"
+  },
+  "minify": true,
+  "upload_source_maps": false
+}

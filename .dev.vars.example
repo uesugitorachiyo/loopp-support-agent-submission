@@ -1,0 +1,34 @@
+# Optional Wrangler local Worker secrets. Copy to .dev.vars only when needed.
+ELEVENLABS_API_KEY=
+TEST_ACCESS_KEY=
+GEMINI_API_KEY=
+# Server-only cookie signer: generate independently from the preview access code.
+SESSION_SIGNING_KEY=
+# Change this non-secret ID whenever the signer rotates to revoke open sockets.
+SESSION_KEY_ID=
+# Optional synthetic workflow; local config may set local-only. Never enable real payments.
+DEMO_WORKFLOW_ENABLED=
+
+# Optional trusted public brand/product/language JSON; never include secrets.
+# SUPPORT_CONFIG=
+# Optional same-origin Web Component service namespace. Blank keeps standalone routes.
+SUPPORT_BASE_PATH=
+# Non-secret UTC-day application reservation cap; default and hosted template 400000, maximum 400000.
+AI_DAILY_NEURON_LIMIT=
+# Optional trusted first-day baseline for usage before budget activation.
+AI_BUDGET_INITIAL_DAY=
+AI_BUDGET_INITIAL_NEURONS=
+
+# Optional trusted preview voice-call ceiling, 25-60 seconds; blank defaults to 25.
+PREVIEW_CALL_SECONDS=
+
+# Owner-only temporary override: on by default; off requires a UTC expiry (maximum four hours).
+AI_BUDGET_ENFORCEMENT=
+AI_BUDGET_BYPASS_UNTIL=
+
+# Trusted lifetime preview caps. Blank keeps 3 voice starts / 8 AI turns.
+# daily-budget removes lifetime trial caps only; daily AI admission and rate limits remain.
+PREVIEW_VOICE_START_LIMIT=
+PREVIEW_TURN_LIMIT=
+
+# Dental mode, synthetic patient, policy administration and operator diagnostics use trusted Wrangler vars.

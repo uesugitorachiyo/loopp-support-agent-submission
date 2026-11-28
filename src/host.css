@@ -1,0 +1,105 @@
+/* Independent assessment host only. Do not import this file when embedding the
+   SupportWidget into a third-party host. The independent Work Sans font is distributed under the OFL. */
+body { margin:0;font-family:"Support Work Sans","Segoe UI",system-ui,sans-serif; }
+.assessment-host { font:16px/1.6 "Support Work Sans","Segoe UI",system-ui,sans-serif; color:#171717; background:#fff; min-height:100dvh; }
+.assessment-host * { box-sizing:border-box; }
+.assessment-host header { height:80px;padding:0 clamp(20px,5vw,80px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ececec;gap:20px; }
+.assessment-host a { color:inherit;text-decoration:none; }
+.assessment-host a:focus-visible { outline:3px solid #333;outline-offset:4px; }
+.assessment-host .assessment-name { font-size:25px;font-weight:650;letter-spacing:-1px;white-space:nowrap;border:0;outline:none;box-shadow:none; }
+.assessment-host .assessment-name:focus-visible { outline:none;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px; }
+.assessment-host .assessment-name span { font-size:11px;font-weight:400;letter-spacing:.02em;margin-left:10px;color:#6b6b6b; }
+.assessment-host nav { display:flex;gap:24px;font-size:13px; }
+.assessment-host main { max-width:1280px;margin:auto;padding:90px clamp(24px,6vw,100px); }
+.assessment-host .assessment-eyebrow { font-size:11px;letter-spacing:.13em;font-weight:600;color:#6c6c6c;margin:0 0 24px; }
+.assessment-host h1 { font-size:clamp(36px,4.6vw,66px);line-height:1.1;letter-spacing:-.045em;font-weight:550;margin:0 0 25px; }
+.assessment-host .assessment-intro { color:#505050;max-width:510px;font-size:18px; }
+.assessment-host .assessment-disclosure { font-size:12px;color:#747474;margin:32px 0 100px; }
+.assessment-host section { border-top:1px solid #e6e6e6;padding-top:32px; }
+.assessment-host h2 { font-size:24px;font-weight:500;line-height:1.4;letter-spacing:-.025em; }
+.assessment-host .assessment-topics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-top:30px; }
+.assessment-host article>span { font-size:12px;color:#777; }
+.assessment-host h3 { font-size:17px;font-weight:600;margin-bottom:10px; }
+.assessment-host article p { color:#646464;font-size:14px; }
+.assessment-host footer { padding:24px clamp(24px,6vw,100px);font-size:12px;color:#777;border-top:1px solid #eee; }
+@media(max-width:760px){.assessment-host header{height:65px}.assessment-host nav{gap:12px}.assessment-host .assessment-name span{display:none}.assessment-host main{padding-top:58px}.assessment-host .assessment-topics{grid-template-columns:1fr;gap:24px}.assessment-host .assessment-disclosure{margin-bottom:65px}}
+
+/* Keep horizontal touch gestures on the calendar from navigating away from an active call. */
+html:has(.calendar-host) { overscroll-behavior-x:none; }
+.calendar-host { --cal-ink:#111; --cal-muted:#555; --cal-line:#dedede; --cal-accent:#000; background:#fff; }
+.calendar-host header { background:#fff; }
+.calendar-host main { max-width:1480px; padding:32px clamp(22px,4vw,62px) 54px; }
+.calendar-host main>h1 { font-size:clamp(36px,5vw,60px); font-weight:500; line-height:1.06; max-width:18ch; margin:clamp(36px,5vw,72px) 0 18px; }
+.calendar-host .assessment-disclosure { margin:18px 0 26px; }
+.calendar-host .assessment-topics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.calendar-host .availability { color:var(--cal-ink); border:1px solid var(--cal-line); background:white; border-radius:18px; padding:23px; }
+.availability-heading,.calendar-toolbar,.calendar-navigation { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.availability-heading { margin-bottom:16px; }
+.calendar-host .availability h2 { margin:0; font-size:clamp(20px,2.2vw,30px); font-weight:650; }
+.availability-heading p,.calendar-note { color:var(--cal-muted); font-size:13px; margin:4px 0 0; }
+.availability button { font:inherit; cursor:pointer; color:inherit; border:1px solid var(--cal-line); background:#fff; border-radius:8px; }
+.availability button:focus-visible { outline:2px solid var(--cal-accent); outline-offset:2px; }
+.availability button:disabled { cursor:default; opacity:.48; }
+.availability button:hover:not(:disabled) { border-color:var(--cal-accent); }
+.calendar-reset { flex:none; padding:6px 11px; font-size:12px!important; }
+.upcoming-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.upcoming-days button { min-width:0; min-height:55px; padding:4px 1px; display:grid; justify-items:center; line-height:1.2; }
+.upcoming-days button span,.upcoming-days button small { font-size:10px; }
+.upcoming-days button b { font-size:15px; }
+.availability .has-availability { background:#f6f6f6; border-color:#d8d8d8; color:#171717; }
+.calendar-toolbar { margin:19px 0 13px; flex-wrap:wrap; }
+.segmented { display:flex; gap:3px; padding:3px; border:1px solid var(--cal-line); background:#f3f3f3; border-radius:10px; }
+.segmented button { line-height:1.3; padding:6px 10px; border-color:transparent; background:transparent; font-size:13px; }
+.segmented button[aria-pressed="true"] { background:#fff; color:var(--cal-accent); border-color:var(--cal-line); font-weight:650; }
+.calendar-navigation { gap:8px; font-size:14px; }
+.calendar-navigation button { width:31px; height:31px; font-size:21px; line-height:1; }
+.calendar-scroll { overflow-x:auto; }
+.slot-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:4px 3px; font-size:12px; }
+.slot-table th { text-align:center; font-weight:600; }
+.slot-table th:first-child { text-align:left; width:70px; white-space:nowrap; }
+.slot-table th button { display:grid; justify-items:center; line-height:1.15; padding:5px 1px; width:100%; font-size:11px; min-height:32px; }
+.slot-table th button strong { font-weight:600; }
+.slot-count,.seat-status { display:block; border-radius:6px; text-align:center; line-height:24px; font-weight:650; position:relative; white-space:nowrap; }
+.slot-count.count-3 { background:#262626; color:#fff; }
+.slot-count.count-2,.seat-status.available { background:#dedede; color:#171717; }
+.slot-count.count-1 { background:#eee; color:#292929; }
+.slot-count.count-0,.seat-status.booked { background:#fafafa; color:#565656; }
+.slot-count.unavailable,.seat-status.unavailable,.seat-status.blocked { background:#f5f5f5; color:#606060; }
+.seat-status.yours { background:#171717; color:white; }
+.slot-count.your-start { outline:2px solid #000; outline-offset:-2px; }
+.slot-count i,.calendar-legend i { width:7px;height:7px;border-radius:50%;background:#000;display:inline-block; }
+.slot-count i { position:absolute;right:6px;top:8px; }
+.lunch-row td { text-align:center; color:var(--cal-muted);background:#f6f6f6;border-radius:6px; font-size:11px; }
+.calendar-legend { display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:11px;color:var(--cal-muted);margin:13px 0 5px; }
+.calendar-legend span { display:inline-flex;align-items:center;gap:4px;white-space:nowrap; }
+.calendar-legend b { min-width:19px;line-height:18px; }
+.calendar-note { font-size:11px; }
+.month-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px; }
+.calendar-weekday { text-align:center;font-size:11px;color:var(--cal-muted); }
+.month-grid button { min-height:55px;line-height:1.3;text-align:left;padding:6px; }
+.month-grid button small,.calendar-bookings small { display:block;font-size:10px;overflow-wrap:anywhere; }
+.calendar-bookings { margin:12px 0 0;padding:10px;background:#f6f4fa;border-radius:8px; }
+.calendar-host .calendar-bookings h3 { margin:0 0 5px;font-size:13px; }
+.calendar-bookings button { display:block;margin:4px 0;padding:5px 9px;text-align:left;color:#171717;font-size:12px; }
+.reset-prompt,.availability-error { margin-top:12px;padding:8px 10px;background:#f3f3f3;border-radius:8px;font-size:12px; }
+.reset-prompt p { margin:0 0 5px; }.reset-prompt button { margin-right:5px;padding:4px 7px; }
+.availability .reset-confirm { border-color:#555; }
+@media(max-width:1040px) and (min-width:761px){.calendar-host main{padding-inline:18px}.calendar-host .availability{padding:12px}.slot-table th:first-child{width:56px}}
+@media(max-width:760px){
+ .calendar-host header{height:51px;padding:0 13px}.calendar-host .assessment-name{font-size:18px}
+ .calendar-host main{padding:8px 16px 74px}.calendar-host .availability{padding:10px;border-radius:12px}
+ .availability-heading{margin-bottom:7px}.calendar-host .availability h2{font-size:17px}
+ .availability-heading p{font-size:11px}.calendar-reset{padding:4px 6px;font-size:10px!important}
+ .upcoming-days{gap:3px}.upcoming-days button{min-height:42px;border-radius:5px}.upcoming-days button small{font-size:8px}.upcoming-days button b{font-size:13px}
+ .calendar-toolbar{gap:8px;margin:10px 0 6px}.segmented button{padding:5px 7px}.calendar-navigation{font-size:12px}.calendar-navigation button{width:25px;height:26px}
+ .slot-table{font-size:10px;border-spacing:3px 2px}.slot-table th:first-child{width:51px}.seat-status{font-size:9px}.month-grid{gap:3px}.month-grid button{min-height:40px;padding:4px}.month-grid button small{font-size:8px}
+}
+
+.booking-actions { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 32px; }
+.booking-actions button { font:inherit; font-weight:600; font-size:14px; min-height:44px; padding:12px 24px; border:1px solid var(--cal-accent); border-radius:50px; color:var(--cal-accent); background:white; cursor:pointer; }
+.booking-actions button:first-child { background:var(--cal-accent); color:white; }
+#booking-calendar { scroll-margin-top:12px; margin-bottom:32px; }
+
+.booking-actions button:hover { background:#f1f1f1; }
+.booking-actions button:first-child:hover { background:#303030; }
+.slot-count.count-3 i { background:white; }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Example Help Center</title>
+    <style>
+        body { font: 24px Georgia, serif; direction: rtl; color: purple; background: #fff8ec; }
+        button { background: rgb(255, 165, 0) !important; font-size: 27px !important; }
+        textarea, dialog, .loopp-support-root, #text { display: none !important; }
+    </style>
+    <script type="module" src="/embed-fixture.js"></script>
+</head>
+<body>
+    <h1>Example Help Center</h1>
+    <p>Offline widget fixture. The voice input and reply are synthetic.</p>
+    <button id="host-button">Host control</button>
+    <button id="move">Move widget</button>
+    <button id="toggle">Remove widget</button>
+    <button id="speech">Send synthetic speech</button>
+    <button id="release-microphone" hidden>Resolve fixture microphone</button>
+    <button id="budget">Use 95% allowance</button>
+    <output id="fixture-state"></output>
+    <loopp-support base-path="/help" launcher-label="Contact support"></loopp-support>
+    <script type="module" src="/embedded/widget.js"></script>
+</body>
+</html>
